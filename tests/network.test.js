@@ -75,7 +75,7 @@ test("requestOnce sends no cookies or credentials and asks for uncompressed cont
   assert.equal(seenHeaders.cookie, undefined);
   assert.equal(seenHeaders.authorization, undefined);
   assert.equal(seenHeaders["accept-encoding"], "identity");
-  assert.match(seenHeaders["user-agent"], /ScamShieldBot/);
+  assert.match(seenHeaders["user-agent"], /ScamMentorBot/);
 });
 
 test("requestOnce never follows redirects by itself", async () => {

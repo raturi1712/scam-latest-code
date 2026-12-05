@@ -158,6 +158,8 @@ export function ProfileView() {
   const stats = computeStats(scans);
   const [signingOut, setSigningOut] = useState(false);
   const hasPassword = account.providers.includes("password");
+  // LOGIN DISABLED FOR NOW: everyone is a Firebase guest (anonymous) account.
+  const guest = Boolean(account.isAnonymous);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -172,7 +174,7 @@ export function ProfileView() {
   }
 
   const facts = [
-    { icon: KeyRound, label: "Sign-in method", value: preview ? "None (preview mode)" : account.providers.map((id) => PROVIDER_LABELS[id] || id).join(", ") },
+    { icon: KeyRound, label: "Sign-in method", value: preview ? "None (preview mode)" : guest ? "Guest (no login)" : account.providers.map((id) => PROVIDER_LABELS[id] || id).join(", ") },
     { icon: CalendarDays, label: "Member since", value: account.createdAt ? formatDate(account.createdAt) : "Not available" },
     { icon: LogIn, label: "Last sign-in", value: account.lastSignInAt ? formatDate(account.lastSignInAt) : "Not available" },
     { icon: History, label: "Scans saved", value: loading ? "Loading" : String(stats.total) },
@@ -212,9 +214,11 @@ export function ProfileView() {
                 {account.displayName}
               </h2>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
-                <span className="break-all">{account.email || "No email (preview mode)"}</span>
+                <span className="break-all">{account.email || (guest ? "No email (guest)" : "No email (preview mode)")}</span>
                 {preview ? (
                   <Badge tone="warning">Preview</Badge>
+                ) : guest ? (
+                  <Badge tone="primary">Guest</Badge>
                 ) : account.emailVerified ? (
                   <Badge tone="success">
                     <BadgeCheck className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
@@ -229,10 +233,12 @@ export function ProfileView() {
               </div>
             </div>
           </div>
+          {/* LOGIN DISABLED FOR NOW
           <Button variant="secondary" onClick={handleSignOut} loading={signingOut} disabled={preview} className="self-start sm:self-auto">
             {signingOut ? null : <LogOut className="size-4" strokeWidth={2} aria-hidden="true" />}
             Log out
           </Button>
+          */}
         </div>
         <dl className="grid grid-cols-1 divide-y divide-line border-t border-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
           {facts.map((fact) => (
@@ -252,7 +258,7 @@ export function ProfileView() {
           <Card as="section" aria-labelledby="details-heading">
             <CardHeader
               title={<span id="details-heading">Profile details</span>}
-              description="How you appear across ScamShield."
+              description="How you appear across ScamMentor."
               action={<IconSquare icon={UserRound} size="sm" />}
             />
             <ProfileDetailsForm key={account.displayName} account={account} disabled={preview} />
@@ -266,11 +272,13 @@ export function ProfileView() {
             />
             {preview ? (
               <p className="px-5 py-5 text-sm text-muted sm:px-6">Password settings are available after Firebase is connected.</p>
+            ) : guest ? (
+              <p className="px-5 py-5 text-sm text-muted sm:px-6">Login is turned off for now, so there is no password to manage.</p>
             ) : hasPassword ? (
               <PasswordForm account={account} />
             ) : (
               <p className="px-5 py-5 text-sm text-muted sm:px-6">
-                You sign in with Google, so there is no ScamShield password to manage. Your account security is handled in your
+                You sign in with Google, so there is no ScamMentor password to manage. Your account security is handled in your
                 Google account settings.
               </p>
             )}
@@ -287,7 +295,9 @@ export function ProfileView() {
                   <span className="font-medium text-fg">Where your scans are kept. </span>
                   {preview
                     ? "In preview mode, scan history is stored only in this browser and is not synced anywhere."
-                    : "Scan reports are saved to your account so you can reopen them on any device."}
+                    : guest
+                      ? "Scan reports are saved to Firebase under this browser's guest account."
+                      : "Scan reports are saved to your account so you can reopen them on any device."}
                 </p>
               </div>
               <div className="flex gap-3">

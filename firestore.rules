@@ -1,11 +1,14 @@
 rules_version = '2';
 
-// ScamShield AI Firestore security rules.
+// ScamMentor Firestore security rules.
 //
 // Design: the browser may only touch the signed-in user's own data. Scans and reports
 // are written by the server (Firebase Admin SDK, which bypasses these rules) after it has
 // verified the caller's ID token, so clients can never forge a score or write on behalf
-// of another user. There are no admin roles in this version.
+// of another user. Moderators never touch Firestore from the browser either: they use
+// /api/admin/reports, which checks the `admin` custom claim on the verified ID token.
+// domains/{key} (public review pages) and rateLimits/{id} are server-only as well; the
+// catch-all rule at the bottom denies all client access to them.
 service cloud.firestore {
   match /databases/{database}/documents {
 

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Menu, X } from "lucide-react";
-import { useAuth } from "@/components/auth/AuthProvider";
 import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -11,32 +10,19 @@ import { ThemeToggle } from "./ThemeToggle";
 const LINKS = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#checks", label: "Security checks" },
-  { href: "/#score", label: "Risk score" },
+  { href: "/#score", label: "Trust score" },
   { href: "/#faq", label: "FAQ" },
   { href: "/report-website", label: "Report a site" },
 ];
 
 export function SiteHeader() {
-  const { user, preview, loading } = useAuth();
   const [open, setOpen] = useState(false);
-  const signedIn = Boolean(user) || preview;
 
-  const actions = loading ? (
-    <span className="h-9 w-40" aria-hidden="true" />
-  ) : signedIn ? (
-    <ButtonLink href="/dashboard" size="sm">
-      Open dashboard
+  const actions = (
+    <ButtonLink href="/check" size="sm">
+      Scan a website
       <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
     </ButtonLink>
-  ) : (
-    <>
-      <ButtonLink href="/login" variant="ghost" size="sm">
-        Sign in
-      </ButtonLink>
-      <ButtonLink href="/register" size="sm">
-        Get started
-      </ButtonLink>
-    </>
   );
 
   return (

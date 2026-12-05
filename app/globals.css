@@ -42,6 +42,8 @@
 
   --font-sans: var(--ss-font-sans);
   --font-mono: var(--ss-font-mono);
+  --font-display: var(--ss-font-display);
+  --font-url: var(--ss-font-url);
 
   --shadow-card: var(--ss-shadow-sm);
   --shadow-raised: var(--ss-shadow);
@@ -75,6 +77,12 @@
     color: var(--ss-fg);
     line-height: 1.6;
     overflow-x: hidden;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--ss-font-display);
+    letter-spacing: -0.022em;
   }
 
   h1,
@@ -169,6 +177,48 @@
   .theme-dark ::-webkit-scrollbar-track {
     background: transparent;
   }
+}
+
+/* Link anatomy: each part of the address lifts in, left to right, then its label fades in. */
+@keyframes ss-segment-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.anatomy-part {
+  animation: ss-segment-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* A thin scan line passing over the address while a scan runs. */
+@keyframes ss-scanline {
+  0% {
+    left: -10%;
+  }
+  100% {
+    left: 105%;
+  }
+}
+
+.scanline {
+  position: relative;
+  overflow: hidden;
+}
+.scanline::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -10%;
+  width: 3px;
+  background: var(--ss-accent);
+  box-shadow: 0 0 18px 6px color-mix(in srgb, var(--ss-accent) 45%, transparent);
+  animation: ss-scanline 2.2s ease-in-out infinite alternate;
 }
 
 @keyframes ss-sweep {

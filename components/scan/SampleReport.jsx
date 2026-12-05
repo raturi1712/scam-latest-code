@@ -1,6 +1,6 @@
-import { CalendarClock, Lightbulb, Lock, Network, UserRoundX } from "lucide-react";
+import { CalendarClock, Globe, Lightbulb, Lock, Network, OctagonAlert, UserRoundX } from "lucide-react";
 import { StatusBadge } from "./CheckCard";
-import { RiskGauge } from "./RiskBadge";
+import { LEVEL_COLORS, RiskScale } from "./RiskBadge";
 
 const ROWS = [
   { icon: UserRoundX, title: "Brand impersonation", note: "Imitates PayPal with a look-alike character", status: "fail", points: 40 },
@@ -35,20 +35,47 @@ function PreviewFrame({ url, children, className = "" }) {
   );
 }
 
-/** Decorative, clearly labelled example of a report. Static markup, not a real scan. */
+/** Decorative, clearly labelled example of a report. Static markup, not a real scan. Follows the page theme. */
 export function SampleReport() {
+  const color = LEVEL_COLORS.high;
   return (
-    <figure className="relative mx-auto w-full max-w-[31rem]" aria-label="Illustration of a sample scan report">
-      <PreviewFrame url="https://paypa1-account-verify.top/login">
-        <div className="grid grid-cols-[auto_1fr] items-center gap-5 border-b border-line px-5 py-5">
-          <RiskGauge score={88} level="high" size="xs" />
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-subtle">Verdict</p>
-            <p className="mt-1 text-[0.9375rem] font-semibold leading-snug text-fg">Strong signs of a phishing site.</p>
-            <p className="mt-1 text-[0.8125rem] leading-snug text-muted">Do not sign in or pay on this site.</p>
-          </div>
+    <figure className="relative mx-auto w-full max-w-[34rem]" aria-label="Illustration of a sample scan report">
+      <div
+        className="pointer-events-none absolute -inset-6 -z-0 rounded-[2rem] opacity-70 blur-2xl"
+        style={{ background: "radial-gradient(60% 60% at 70% 20%, rgb(225 29 72 / 0.12), transparent 70%)" }}
+        aria-hidden="true"
+      />
+      <div className="relative overflow-hidden rounded-3xl border border-line bg-surface shadow-pop">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+          <span className="flex min-w-0 items-center gap-2 text-sm">
+            <Globe className="size-4 shrink-0 text-subtle" strokeWidth={2} aria-hidden="true" />
+            <span className="truncate font-url text-[0.8125rem] text-fg">paypa1-account-verify.top</span>
+          </span>
+          <span className="shrink-0 rounded-md bg-surface-2 px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-muted">
+            Example report
+          </span>
         </div>
-        <ul className="divide-y divide-line">
+
+        <div className="px-5 pb-5 pt-6" style={{ background: `linear-gradient(180deg, ${color.soft}, transparent)` }}>
+          <div className="flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: color.fg }}>
+                <OctagonAlert className="size-4" strokeWidth={2.25} aria-hidden="true" />
+                High Risk
+              </p>
+              <p className="mt-1.5 font-display text-xl font-semibold leading-snug tracking-tight text-fg">Likely dangerous: avoid this website</p>
+            </div>
+            <p className="shrink-0 text-right" aria-label="Trust score 12 out of 100">
+              <span className="font-display text-5xl font-bold leading-none tracking-tight tabular-nums" style={{ color: color.fg }}>
+                12
+              </span>
+              <span className="text-sm font-medium text-subtle">/100</span>
+            </p>
+          </div>
+          <RiskScale score={88} showLabels={false} className="mt-5" />
+        </div>
+
+        <ul className="divide-y divide-line border-t border-line">
           {ROWS.map((row) => (
             <li key={row.title} className="flex items-center gap-3 px-5 py-3">
               <span className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg ${ROW_TINT[row.status]}`} aria-hidden="true">
@@ -58,14 +85,19 @@ export function SampleReport() {
                 <p className="text-sm font-medium leading-tight text-fg">{row.title}</p>
                 <p className="mt-0.5 truncate text-xs text-muted">{row.note}</p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {row.points > 0 ? <span className="text-[0.6875rem] font-semibold tabular-nums text-subtle">+{row.points}</span> : null}
-                <StatusBadge status={row.status} />
-              </div>
+              <StatusBadge status={row.status} />
             </li>
           ))}
         </ul>
-      </PreviewFrame>
+
+        <div className="flex items-start gap-2.5 border-t border-line bg-primary-soft/60 px-5 py-3.5">
+          <Lightbulb className="mt-0.5 size-4 shrink-0 text-primary-ink" strokeWidth={2} aria-hidden="true" />
+          <p className="text-sm text-fg/90">
+            <strong className="font-semibold">Next step:</strong> do not sign in. Type <span className="font-url text-[0.8125rem]">paypal.com</span>{" "}
+            into your browser yourself.
+          </p>
+        </div>
+      </div>
     </figure>
   );
 }
@@ -91,7 +123,7 @@ export function SampleFinding() {
             <div>
               <p className="mb-1 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-subtle">Severity</p>
               <p className="text-sm font-medium text-fg">
-                High <span className="font-normal text-muted">· adds 40 points</span>
+                High
               </p>
             </div>
             <div>

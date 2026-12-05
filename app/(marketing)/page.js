@@ -8,7 +8,6 @@ import {
   FileSearch,
   Flag,
   Globe,
-  History,
   Link2,
   ListChecks,
   Lock,
@@ -21,12 +20,13 @@ import {
   UserRoundX,
 } from "lucide-react";
 import { HeroScan } from "@/components/scan/HeroScan";
-import { LEVEL_COLORS, LEVEL_ICONS } from "@/components/scan/RiskBadge";
-import { SampleFinding, SampleReport } from "@/components/scan/SampleReport";
+import { LinkAnatomy } from "@/components/scan/LinkAnatomy";
+import { LEVEL_COLORS, LEVEL_ICONS, RiskBadge } from "@/components/scan/RiskBadge";
+import { SampleReport } from "@/components/scan/SampleReport";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { IconSquare } from "@/components/ui/IconSquare";
-import { RISK_LEVELS } from "@/lib/scoring/levels";
+import { RISK_LEVELS, TRUST_BANDS } from "@/lib/scoring/levels";
 
 const STATS = [
   {
@@ -65,7 +65,7 @@ const STEPS = [
   {
     icon: ListChecks,
     title: "Read the evidence",
-    text: "You get a 0 to 100 risk score, the reason for every point, the raw evidence behind each check and clear next steps.",
+    text: "You get a trust score from 0 to 100, a plain-language review of what we found, the evidence behind each check and clear next steps.",
   },
 ];
 
@@ -86,7 +86,7 @@ const CHECKS = [
 const STRIP = ["Domain age", "SSL certificate", "DNS records", "Redirects", "Brand impersonation", "Hosting", "Blocklists"];
 
 const REPORT_POINTS = [
-  { icon: Scale, title: "Every point is explained", text: "The score is a sum of fixed, published rules. See exactly which finding added which points." },
+  { icon: Scale, title: "Every result is explained", text: "A written review tells you what we found, why it matters and how serious it is." },
   { icon: FileSearch, title: "Evidence you can check", text: "Registry dates, certificate details, DNS records and redirect hops, shown as collected." },
   { icon: ListChecks, title: "Clear next steps", text: "Each finding says why it matters and what to do, in plain language." },
 ];
@@ -95,44 +95,44 @@ const PRINCIPLES = [
   {
     icon: Lock,
     title: "HTTPS is not a trust signal",
-    text: "Most phishing sites have a padlock. A valid certificate scores exactly zero here: it never lowers the risk.",
+    text: "Most phishing sites have a padlock. A valid certificate never raises the trust score on its own.",
   },
   {
     icon: EyeOff,
     title: "Unknown is not safe",
-    text: "When a check cannot run, it is marked unavailable and adds a little uncertainty. It is never quietly counted as a pass.",
+    text: "When a check cannot run, it is marked \"Unable to verify\". It is never quietly counted as a pass.",
   },
   {
     icon: Scale,
-    title: "Nothing subtracts points",
-    text: "The score only goes up when a check finds a warning sign, so a clean result is earned, not assumed.",
+    title: "Confirmed threats come first",
+    text: "A site on a phishing or malware blocklist is always rated High Risk, whatever else looks fine.",
   },
 ];
 
 const FAQ = [
   {
     q: "Do I need an account to scan a website?",
-    a: "No. Anyone can scan a link from the homepage or the scanner page. A free account adds a saved scan history, a dashboard and one-click rescans.",
+    a: "No. Anyone can scan a link from the homepage or the scanner page, for free and without signing up.",
   },
   {
     q: "Do I have to open the suspicious site myself?",
     a: "No. The scan runs on our server, which follows redirects safely and reads responses as text. Nothing from the scanned page is ever executed in your browser.",
   },
   {
-    q: "What does the risk score mean?",
-    a: "It is a number from 0 to 100, made by adding up fixed points for each warning sign the checks find. 0 to 14 is Low Risk, 15 to 34 Some Caution, 35 to 64 Suspicious and 65 or more High Risk.",
+    q: "What does the trust score mean?",
+    a: "It is a number from 0 to 100. The higher the score, the more trustworthy the site looks; the lower, the more dangerous. 81 to 100 is Low Risk, 51 to 80 Medium Risk and 50 or below High Risk. Confirmed phishing or malware is always High Risk.",
   },
   {
-    q: "Does a low score prove a site is safe?",
-    a: "No. A low score means the checks that ran found no meaningful warning signs. Websites change, and no scanner can guarantee a site is trustworthy, so stay alert for unusual requests.",
+    q: "Does a high trust score prove a site is safe?",
+    a: "No. A high score means the checks that ran found no meaningful warning signs. Websites change, and no scanner can guarantee a site is trustworthy, so stay alert for unusual requests.",
   },
   {
-    q: "Why doesn't a valid HTTPS certificate lower the score?",
+    q: "Why doesn't a valid HTTPS certificate raise the trust score?",
     a: "Because certificates are free and most phishing sites have one. Encryption protects the connection; it says nothing about who runs the site.",
   },
   {
     q: "What happens when a check cannot run?",
-    a: "It is shown as unavailable in the report. For core checks a small number of points is added, because missing information is uncertainty, not a pass.",
+    a: "It is shown as \"Unable to verify\" in the report. Missing information is unknown: it never counts as a pass and never counts against the site.",
   },
 ];
 
@@ -154,47 +154,86 @@ const WRAP = "mx-auto max-w-(--ss-content-max) px-4 sm:px-6 lg:px-8";
 export default function LandingPage() {
   return (
     <>
-      {/* 1-4. Hero with scanner and report preview */}
+      {/* 1. Hero: the scanner, then a scam link taken apart */}
       <section className="relative overflow-hidden border-b border-line bg-surface">
-        <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(65%_70%_at_70%_30%,#000,transparent)]" aria-hidden="true" />
+        <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_55%_at_50%_20%,#000,transparent)]" aria-hidden="true" />
         <div
-          className="pointer-events-none absolute -right-40 -top-56 size-[44rem] rounded-full opacity-70 blur-3xl"
-          style={{ background: "radial-gradient(circle, rgb(37 99 235 / 0.16), transparent 65%)" }}
+          className="pointer-events-none absolute left-1/2 top-[-22rem] size-[48rem] -translate-x-1/2 rounded-full opacity-80 blur-3xl"
+          style={{ background: "radial-gradient(circle, rgb(37 99 235 / 0.14), transparent 65%)" }}
           aria-hidden="true"
         />
-        <div className={`${WRAP} relative grid grid-cols-1 items-center gap-14 py-14 sm:py-20 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12 lg:py-24`}>
-          <div className="min-w-0">
+
+        <div className={`${WRAP} relative pb-16 pt-14 sm:pt-20 lg:pb-20 lg:pt-24`}>
+          <div className="mx-auto max-w-3xl text-center">
             <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[0.8125rem] font-medium text-muted shadow-xs">
               <span className="relative flex size-2" aria-hidden="true">
                 <span className="absolute inset-0 animate-ping rounded-full bg-success opacity-60" />
                 <span className="relative size-2 rounded-full bg-success" />
               </span>
-              Website security and scam detection
+              Free website checker · no account needed
             </p>
-            <h1 className="mt-6 text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.03em] text-fg sm:text-[3.25rem] lg:text-[3.75rem]">
-              Don&apos;t trust the link.
-              <br />
-              <span className="bg-linear-to-r from-[#2563eb] to-[#0891b2] bg-clip-text text-transparent">Verify it first.</span>
+            <h1 className="mt-6 text-[2.5rem] font-bold leading-[1.04] tracking-[-0.035em] text-fg sm:text-[3.5rem] lg:text-[4.25rem]">
+              See who is really
+              <br className="hidden sm:block" /> behind a <span className="relative whitespace-nowrap text-primary">
+                link
+                <svg viewBox="0 0 120 12" className="absolute -bottom-1.5 left-0 h-2.5 w-full" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M2 9 C 30 2, 70 2, 118 7" stroke="var(--ss-accent)" strokeWidth="3" fill="none" strokeLinecap="round" />
+                </svg>
+              </span>
+              .
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              ScamShield AI analyzes website domains, SSL certificates, DNS, redirects and hosting signals to help identify
-              suspicious websites.
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+              ScamMentor checks the domain, certificate, DNS, redirects and hosting behind any address, then tells you in plain
+              words whether it is safe to sign in or pay.
             </p>
-            <div className="mt-8 max-w-xl">
-              <HeroScan />
+          </div>
+
+          <div className="mx-auto mt-9 max-w-2xl text-left">
+            <HeroScan />
+          </div>
+
+          <ul className="mx-auto mt-6 flex max-w-2xl flex-wrap justify-center gap-x-6 gap-y-2">
+            {["You never open the site", "Results in about 15 seconds", "Evidence for every finding"].map((item) => (
+              <li key={item} className="flex items-center gap-1.5 text-sm text-muted">
+                <Check className="size-4 text-success-fg" strokeWidth={2.25} aria-hidden="true" />
+                {item}
+              </li>
+            ))}
+          </ul>
+
+          {/* Signature: anatomy of a scam link */}
+          <figure className="mx-auto mt-16 max-w-5xl overflow-hidden rounded-3xl border border-line bg-canvas shadow-pop">
+            <figcaption className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3.5 sm:px-7">
+              <span className="flex items-center gap-2.5">
+                <span className="rounded-md bg-primary-soft px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-primary-ink">
+                  Example
+                </span>
+                <span className="text-sm font-semibold text-fg">How to read a link</span>
+              </span>
+              <span className="text-xs text-subtle">The same breakdown appears in every report</span>
+            </figcaption>
+            <div className="px-5 py-8 sm:px-7 sm:py-10">
+              <LinkAnatomy
+                url="https://secure-paypal.com.account-verify.top/signin?session=8841"
+                size="lg"
+                animate
+                highlight={LEVEL_COLORS.high}
+                notes={{
+                  protocol: "Padlock only means encrypted",
+                  subdomain: "Looks like PayPal, but it is just a label",
+                  domain: "The real owner. Registered 4 days ago",
+                  path: "Fake sign-in page",
+                }}
+              />
             </div>
-            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-              {["No account needed", "12 security checks", "Evidence for every result"].map((item) => (
-                <li key={item} className="flex items-center gap-1.5 text-sm text-muted">
-                  <Check className="size-4 text-success-fg" strokeWidth={2.25} aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="min-w-0">
-            <SampleReport />
-          </div>
+            <div className="flex flex-col gap-4 border-t border-line bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+              <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-muted">
+                <strong className="font-semibold text-fg">Read the highlighted part.</strong> Only the registered domain says who
+                owns a site. This link belongs to <span className="font-url text-fg">account-verify.top</span>, not PayPal.
+              </p>
+              <RiskBadge level="high" score={88} className="self-start sm:self-auto" />
+            </div>
+          </figure>
         </div>
 
         {/* Checks strip */}
@@ -211,9 +250,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. Sample report walkthrough */}
+      {/* 2. What a report looks like */}
       <section className="bg-canvas" aria-labelledby="report-heading">
-        <div className={`${WRAP} grid grid-cols-1 items-center gap-12 py-20 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 lg:py-24`}>
+        <div className={`${WRAP} grid grid-cols-1 items-center gap-12 py-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16 lg:py-24`}>
           <div className="min-w-0">
             <SectionHeading
               id="report-heading"
@@ -232,8 +271,12 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
+            <ButtonLink href="/check" variant="secondary" className="mt-8">
+              Scan a website
+              <ArrowRight className="size-4" strokeWidth={2.25} aria-hidden="true" />
+            </ButtonLink>
           </div>
-          <SampleFinding />
+          <SampleReport />
         </div>
       </section>
 
@@ -324,27 +367,27 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 8. Risk score */}
+      {/* 8. Trust score */}
       <section className="bg-canvas" aria-labelledby="score">
         <div className={`${WRAP} py-20 lg:py-24`}>
           <SectionHeading
             id="score"
-            eyebrow="Risk score explained"
-            title="A score you can audit"
-            description="No black box. The score is the sum of fixed rules, from 0 (no warning signs found) to 100."
+            eyebrow="Trust score explained"
+            title="One number, explained in plain words"
+            description="From 0 (dangerous) to 100 (no warning signs found). Every result comes with a written review of the reasons."
           />
 
           <div className="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-8">
             <div className="flex h-3 gap-1 overflow-hidden rounded-full" aria-hidden="true">
-              {RISK_LEVELS.map((level) => (
-                <div key={level.id} style={{ width: `${level.max - level.min + 1}%`, background: LEVEL_COLORS[level.id].solid }} />
+              {TRUST_BANDS.map((level) => (
+                <div key={level.id} style={{ width: `${level.trustMax - level.trustMin + 1}%`, background: LEVEL_COLORS[level.id].solid }} />
               ))}
             </div>
             <div className="mt-2 hidden justify-between text-xs tabular-nums text-subtle sm:flex" aria-hidden="true">
               <span>0</span>
               <span>100</span>
             </div>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
               {RISK_LEVELS.map((level) => {
                 const Icon = LEVEL_ICONS[level.id];
                 const color = LEVEL_COLORS[level.id];
@@ -356,7 +399,7 @@ export default function LandingPage() {
                         {level.label}
                       </h3>
                       <span className="rounded-md bg-surface-2 px-2 py-0.5 text-xs font-medium tabular-nums text-muted">
-                        {level.min}–{level.max}
+                        {level.trustMin}–{level.trustMax}
                       </span>
                     </div>
                     <p className="mt-2.5 text-sm leading-relaxed text-muted">{level.blurb}</p>
@@ -408,16 +451,16 @@ export default function LandingPage() {
           </div>
           <Card shadow="none" className="flex flex-col justify-between gap-8 rounded-3xl px-7 py-10 sm:px-10 sm:py-12">
             <div>
-              <IconSquare icon={History} size="lg" tone="accent" />
-              <h2 className="mt-6 text-2xl font-semibold tracking-tight text-fg">Keep every scan in one place</h2>
+              <IconSquare icon={ScanSearch} size="lg" tone="accent" />
+              <h2 className="mt-6 text-2xl font-semibold tracking-tight text-fg">Not sure about a link?</h2>
               <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
-                A free account saves your reports, charts your results and lets you rescan any site with one click.
+                Check it before you click, sign in or pay. It is free, needs no account and takes a few seconds.
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
-              <ButtonLink href="/register">Create free account</ButtonLink>
-              <ButtonLink href="/login" variant="secondary">
-                Sign in
+              <ButtonLink href="/check">
+                Scan a website
+                <ArrowRight className="size-4" strokeWidth={2.25} aria-hidden="true" />
               </ButtonLink>
             </div>
           </Card>

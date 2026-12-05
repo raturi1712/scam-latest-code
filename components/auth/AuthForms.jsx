@@ -210,7 +210,7 @@ export function LoginForm() {
         </form>
       </Card>
       <p className="mt-6 text-center text-sm text-muted">
-        New to ScamShield AI?{" "}
+        New to ScamMentor?{" "}
         <Link href="/register" className="font-medium text-primary-ink hover:underline">
           Create an account
         </Link>

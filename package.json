@@ -1,5 +1,5 @@
 {
-  "name": "scamshield-ai",
+  "name": "scammentor",
   "version": "0.1.0",
   "private": true,
   "engines": {
@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test \"tests/*.test.js\""
+    "test": "node --test \"tests/*.test.js\"",
+    "benchmark": "node --env-file-if-exists=.env.local scripts/benchmark-scoring.mjs"
   },
   "dependencies": {
     "@fontsource/archivo": "^5.3.0",

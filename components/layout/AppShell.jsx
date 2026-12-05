@@ -152,7 +152,7 @@ function SidebarContent({ pathname, account, preview, onNavigate, onSignOut }) {
           <Avatar account={account} className="size-9 text-sm" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-fg">{account.displayName}</p>
-            <p className="truncate text-xs text-subtle">{account.email || "Preview mode"}</p>
+            <p className="truncate text-xs text-subtle">{account.email || (account.isAnonymous ? "Guest" : "Preview mode")}</p>
           </div>
           {preview ? null : (
             <button
@@ -166,6 +166,7 @@ function SidebarContent({ pathname, account, preview, onNavigate, onSignOut }) {
             </button>
           )}
         </div>
+        {/* LOGIN DISABLED FOR NOW
         {preview ? (
           <Link
             href="/login"
@@ -176,6 +177,7 @@ function SidebarContent({ pathname, account, preview, onNavigate, onSignOut }) {
             Sign-in setup
           </Link>
         ) : null}
+        */}
       </div>
     </div>
   );
@@ -184,7 +186,7 @@ function SidebarContent({ pathname, account, preview, onNavigate, onSignOut }) {
 /** Latest suspicious and high-risk results, loaded from the user's real scan history when the panel opens. */
 function AlertsList({ onNavigate }) {
   const { scans, loading, error } = useScans();
-  const alerts = scans.filter((scan) => scan.level === "high" || scan.level === "suspicious").slice(0, 5);
+  const alerts = scans.filter((scan) => scan.level === "high" || scan.level === "medium").slice(0, 5);
 
   if (loading) return <Spinner label="Loading alerts" className="px-4 py-6" />;
   if (error) return <p className="px-4 py-6 text-sm text-muted">Alerts could not be loaded.</p>;
@@ -193,7 +195,7 @@ function AlertsList({ onNavigate }) {
       <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
         <ShieldCheck className="size-6 text-success-fg" strokeWidth={1.9} aria-hidden="true" />
         <p className="text-sm font-medium text-fg">No risky sites found</p>
-        <p className="text-xs text-muted">Suspicious and high-risk scan results will appear here.</p>
+        <p className="text-xs text-muted">Medium and high-risk scan results will appear here.</p>
       </div>
     );
   }
@@ -280,7 +282,7 @@ function ProfileMenu({ account, preview, onSignOut }) {
             <Avatar account={account} className="size-9 text-sm" />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-fg">{account.displayName}</p>
-              <p className="truncate text-xs text-subtle">{account.email || "Preview mode"}</p>
+              <p className="truncate text-xs text-subtle">{account.email || (account.isAnonymous ? "Guest" : "Preview mode")}</p>
             </div>
           </div>
           <div className="my-1 h-px bg-line" />
@@ -298,10 +300,12 @@ function ProfileMenu({ account, preview, onSignOut }) {
           </Link>
           <div className="my-1 h-px bg-line" />
           {preview ? (
-            <Link href="/login" onClick={close} className={item}>
-              <LogIn className="size-4" strokeWidth={1.9} aria-hidden="true" />
-              Sign-in setup
-            </Link>
+            // LOGIN DISABLED FOR NOW
+            // <Link href="/login" onClick={close} className={item}>
+            //   <LogIn className="size-4" strokeWidth={1.9} aria-hidden="true" />
+            //   Sign-in setup
+            // </Link>
+            null
           ) : (
             <button
               type="button"
@@ -323,17 +327,18 @@ function ProfileMenu({ account, preview, onSignOut }) {
 
 /** Authenticated app frame: sidebar, top bar, guarded content area. Follows the light / dark theme set on <html>. */
 export function AppShell({ children }) {
-  const { account, loading, preview } = useAuth();
+  const { account, loading, preview, loginDisabled, authError } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const toast = useToast();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
-    if (!loading && !account) {
+    // LOGIN DISABLED FOR NOW: there is no login page to send people to.
+    if (!loading && !account && !loginDisabled) {
       router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     }
-  }, [loading, account, pathname, router]);
+  }, [loading, account, loginDisabled, pathname, router]);
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -341,6 +346,20 @@ export function AppShell({ children }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen]);
+
+  if (!loading && !account && loginDisabled) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-canvas px-6 text-center text-fg">
+        <div className="max-w-md">
+          <p className="text-base font-semibold">Could not start a guest session</p>
+          <p className="mt-2 text-sm text-muted">
+            Turn on <strong>Anonymous</strong> sign-in in Firebase console → Authentication → Sign-in method, then reload this page.
+            {authError ? ` (${authError})` : null}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (loading || !account) {
     return (
@@ -360,8 +379,8 @@ export function AppShell({ children }) {
     }
   }
 
-  const [, title, parent] = TITLES.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`)) || [null, "ScamShield AI", null];
-  const sidebarProps = { pathname, account, preview, onSignOut: handleSignOut };
+  const [, title, parent] = TITLES.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`)) || [null, "ScamMentor", null];
+  const sidebarProps = { pathname, account, preview: preview || loginDisabled, onSignOut: handleSignOut };
 
   return (
     <div className="min-h-dvh bg-canvas text-fg lg:pl-(--ss-sidebar-width)">
@@ -405,7 +424,7 @@ export function AppShell({ children }) {
               <ol className="flex min-w-0 items-center gap-1.5 text-sm">
                 <li className="hidden shrink-0 text-subtle sm:block">
                   <Link href="/dashboard" className="hover:text-fg">
-                    ScamShield
+                    ScamMentor
                   </Link>
                 </li>
                 {parent ? (
@@ -436,12 +455,14 @@ export function AppShell({ children }) {
             </ButtonLink>
             <ThemeToggle />
             <NotificationsMenu />
-            <ProfileMenu account={account} preview={preview} onSignOut={handleSignOut} />
+            <ProfileMenu account={account} preview={preview || loginDisabled} onSignOut={handleSignOut} />
           </div>
         </div>
       </header>
 
-      {preview ? (
+      {/* LOGIN DISABLED FOR NOW: the "Preview mode / sign-in is off" banner is hidden.
+          Change `false &&` back to nothing to show it again. */}
+      {false && preview ? (
         <div className="no-print border-b border-warning/20 bg-warning-soft" role="status">
           <p className="mx-auto max-w-(--ss-content-max) px-4 py-2.5 text-[0.8125rem] text-warning-fg sm:px-6 lg:px-8">
             <strong className="font-semibold">Preview mode.</strong>{" "}

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { ChevronDown, Wrench } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { RISK_LEVELS } from "@/lib/scoring/levels";
 import { cn } from "@/lib/utils/cn";
 import { EvidenceList } from "./CheckCard";
 
@@ -19,12 +18,11 @@ function Group({ title, note, children }) {
 
 /**
  * Everything technical, kept out of the way: hosting, DNS, HTTP, redirects, certificate details,
- * registry data and the exact scoring arithmetic. Collapsed by default, and always printed.
+ * and registry data. (The score arithmetic has its own card.) Collapsed by default, and always printed.
  */
 export function AdvancedDetails({ scan, main, technical }) {
   const [open, setOpen] = useState(false);
   const find = (id) => [...main, ...technical].find((check) => check.id === id);
-  const maxPoints = Math.max(1, ...scan.breakdown.map((item) => item.points));
 
   const groups = [
     { id: "ip", title: "Hosting and IP address" },
@@ -53,7 +51,7 @@ export function AdvancedDetails({ scan, main, technical }) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-base font-semibold text-fg">Advanced technical details</span>
-            <span className="mt-0.5 block text-sm font-normal text-muted">IP address, DNS, HTTP, redirects, certificate and how the score was calculated.</span>
+            <span className="mt-0.5 block text-sm font-normal text-muted">IP address, DNS, HTTP, redirects, certificate and registry data.</span>
           </span>
           <ChevronDown className={cn("size-5 shrink-0 text-subtle transition-transform", open ? "rotate-180" : "")} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -67,44 +65,6 @@ export function AdvancedDetails({ scan, main, technical }) {
             </Group>
           ))}
 
-          <div className="lg:col-span-2">
-            <Group
-              title="How the score was calculated"
-              note="Points are added for each warning sign and nothing is ever subtracted. A check that could not run adds no points and is not counted as safe."
-            >
-              {scan.breakdown.length === 0 ? (
-                <p className="text-sm text-muted">No check added risk points, so the score is 0.</p>
-              ) : (
-                <ul className="space-y-4">
-                  {scan.breakdown.map((item) => (
-                    <li key={item.checkId}>
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="text-sm font-medium text-fg">{item.title}</span>
-                        <span className="shrink-0 text-sm font-semibold tabular-nums text-fg">
-                          +{item.points}
-                          {item.capped ? <span className="ml-1 text-xs font-normal text-muted">(capped)</span> : null}
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-                        <div className="h-full rounded-full bg-primary" style={{ width: `${(item.points / maxPoints) * 100}%` }} />
-                      </div>
-                      <ul className="mt-2 space-y-1 text-[0.8125rem] text-muted">
-                        {item.reasons.map((reason, index) => (
-                          <li key={`${reason.code}-${index}`} className="flex gap-2">
-                            <span className="shrink-0 font-semibold tabular-nums text-fg/80">+{reason.points}</span>
-                            <span>{reason.label}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-muted">
-                Score bands: {RISK_LEVELS.map((band) => `${band.min} to ${band.max} ${band.label}`).join(", ")}. The score is a maximum of 100.
-              </p>
-            </Group>
-          </div>
         </div>
       </div>
     </Card>

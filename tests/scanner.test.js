@@ -596,15 +596,14 @@ const check = (id, status, points = [], core = false) => ({
   findings: points.map((value, index) => ({ code: `${id}-${index}`, label: `${id} finding`, points: value })),
 });
 
-test("score thresholds map to the four levels", () => {
+test("score thresholds map to the three levels: Low 0-19, Medium 20-49, High 50-100", () => {
   assert.equal(levelForScore(0).id, "safe");
-  assert.equal(levelForScore(14).id, "safe");
-  assert.equal(levelForScore(15).id, "low");
-  assert.equal(levelForScore(34).id, "low");
-  assert.equal(levelForScore(35).id, "suspicious");
-  assert.equal(levelForScore(64).id, "suspicious");
-  assert.equal(levelForScore(65).id, "high");
+  assert.equal(levelForScore(19).id, "safe");
+  assert.equal(levelForScore(20).id, "medium");
+  assert.equal(levelForScore(49).id, "medium");
+  assert.equal(levelForScore(50).id, "high");
   assert.equal(levelForScore(250).id, "high");
+  assert.deepEqual(levelForScore(0), { ...levelForScore(0), label: "Low Risk" });
 });
 
 test("a clean scan with valid HTTPS scores 0, and HTTPS never lowers a score", () => {
@@ -658,11 +657,11 @@ test("the same finding reported by two checks is scored once", () => {
   assert.equal(result.breakdown.length, 1);
 });
 
-test("a very young domain on its own is a caution, never a Suspicious verdict", () => {
+test("a very young domain on its own is a caution, never more than Low Risk", () => {
   const newest = gradeRegistration({ registered: new Date(Date.now() - 1 * DAY), expires: null, statuses: [] });
   const result = scoreChecks([{ id: "domain-age", title: "x", core: true, status: "warn", findings: newest.findings }]);
-  assert.ok(result.score > 0 && result.score < 35, `score was ${result.score}`);
-  assert.notEqual(result.level, "suspicious");
+  assert.ok(result.score > 0 && result.score < 20, `score was ${result.score}`);
+  assert.equal(result.level, "safe");
 });
 
 test("optional VirusTotal without a key is unavailable, adds no risk and stays out of the totals", async () => {

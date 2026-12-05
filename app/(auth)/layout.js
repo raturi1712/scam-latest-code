@@ -39,7 +39,7 @@ export default function AuthLayout({ children }) {
             A padlock is <span className="text-primary-ink">not proof.</span>
           </p>
           <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted">
-            Most phishing sites have HTTPS. ScamShield looks at who is behind a site, how old it is and where it really leads.
+            Most phishing sites have HTTPS. ScamMentor looks at who is behind a site, how old it is and where it really leads.
           </p>
 
           <div className="mt-10 rounded-2xl border border-line bg-surface/80 p-6 shadow-pop backdrop-blur">

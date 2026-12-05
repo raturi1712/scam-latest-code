@@ -17,7 +17,7 @@ export function ReportForm() {
   const params = useSearchParams();
   const [values, setValues] = useState({ ...EMPTY, url: params.get("url") || "" });
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle"); // idle | submitting | success
+  const [status, setStatus] = useState("idle"); // idle | submitting | success | duplicate
   const [formError, setFormError] = useState(null);
   // Used with the honeypot as basic bot protection: real people take a few seconds to fill a form.
   const [openedAt] = useState(() => Date.now());
@@ -41,8 +41,8 @@ export function ReportForm() {
 
     setStatus("submitting");
     try {
-      await submitReport({ ...values, elapsedMs: Date.now() - openedAt });
-      setStatus("success");
+      const result = await submitReport({ ...values, elapsedMs: Date.now() - openedAt });
+      setStatus(result?.duplicate ? "duplicate" : "success");
     } catch (error) {
       setStatus("idle");
       if (error.fields) setErrors(error.fields);
@@ -50,15 +50,22 @@ export function ReportForm() {
     }
   }
 
-  if (status === "success") {
+  if (status === "success" || status === "duplicate") {
+    const duplicate = status === "duplicate";
     return (
       <Card shadow="lg" className="fade-up px-6 py-12 text-center sm:px-10" role="status">
         <span className="mx-auto inline-flex size-14 items-center justify-center rounded-full bg-success-soft text-success-fg ring-8 ring-success-soft/50">
           <CircleCheck className="size-7" strokeWidth={1.9} aria-hidden="true" />
         </span>
-        <h2 className="mt-6 text-2xl font-semibold text-fg">Report received</h2>
+        <h2 className="mt-6 text-2xl font-semibold text-fg">{duplicate ? "You already reported this site" : "Report received"}</h2>
         <p className="mx-auto mt-2 max-w-md text-[0.9375rem] text-muted">
-          Thank you. Your report has been recorded and helps build a picture of active scams.
+          {duplicate
+            ? "Thank you. We already have your report about this website from the last 30 days, so it is counted once. There is no need to send it again."
+            : "Thank you. Your report has been recorded and helps protect other people from this site."}
+        </p>
+        <p className="mx-auto mt-3 max-w-md text-sm text-muted">
+          Reports lower a site&apos;s trust score once several different people report it, or when our team confirms it. One report alone never
+          does, so nobody can harm an honest website with a fake report.
         </p>
         <p className="mx-auto mt-4 max-w-md rounded-xl bg-surface-2 px-4 py-3 text-sm text-muted">
           If you lost money or shared financial details, also contact your bank and report it to your national fraud authority

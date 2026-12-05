@@ -138,7 +138,11 @@ export function formatUtcDate(value) {
 /** What a clean result means in plain words. Used only when that check really passed. */
 const POSITIVE_TEXT = {
   "safe-browsing": () => "Not on Google's list of dangerous websites",
+  "threat-lists": () => "Not on open phishing or malware lists",
+  shop: () => "The online shop shows no fake-shop warning signs",
   virustotal: () => "No security vendor on VirusTotal has flagged it",
+  popularity: () => "A widely visited, well-known website",
+  "community-reports": () => "No ScamMentor user has reported it",
   impersonation: () => "Does not pretend to be a well-known brand",
   content: () => "No fake login forms or copied brand pages found",
   "url-patterns": () => "The web address uses no common scam tricks",
@@ -150,7 +154,7 @@ const POSITIVE_TEXT = {
  * Most telling first. Domain age is left out because the Domain intelligence card already shows it,
  * and domain setup because a working setup says little on its own.
  */
-const POSITIVE_ORDER = ["safe-browsing", "virustotal", "impersonation", "content", "url-patterns", "ssl", "redirects"];
+const POSITIVE_ORDER = ["safe-browsing", "threat-lists", "virustotal", "shop", "popularity", "community-reports", "impersonation", "content", "url-patterns", "ssl", "redirects"];
 
 /**
  * The most important findings. Positives come only from checks that actually passed: an unavailable

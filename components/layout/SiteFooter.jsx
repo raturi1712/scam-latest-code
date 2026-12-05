@@ -7,18 +7,10 @@ const GROUPS = [
     title: "Product",
     links: [
       { href: "/check", label: "Scan a website" },
+      { href: "/check-website", label: "Website reviews" },
       { href: "/#how-it-works", label: "How it works" },
       { href: "/#checks", label: "Security checks" },
-      { href: "/#score", label: "Risk score" },
-    ],
-  },
-  {
-    title: "Account",
-    links: [
-      { href: "/login", label: "Sign in" },
-      { href: "/register", label: "Create account" },
-      { href: "/dashboard", label: "Dashboard" },
-      { href: "/history", label: "Scan history" },
+      { href: "/#score", label: "Trust score" },
     ],
   },
   {
@@ -35,7 +27,7 @@ const GROUPS = [
 export function SiteFooter() {
   return (
     <footer className="no-print bg-[#0b1120] text-slate-300">
-      <div className="mx-auto grid max-w-[var(--ss-content-max)] gap-12 px-4 pb-12 pt-16 sm:px-6 md:grid-cols-[1.5fr_repeat(3,1fr)] lg:px-8">
+      <div className="mx-auto grid max-w-[var(--ss-content-max)] gap-12 px-4 pb-12 pt-16 sm:px-6 md:grid-cols-[1.5fr_repeat(2,1fr)] lg:px-8">
         <div>
           <Logo tone="light" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">
@@ -73,7 +65,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[var(--ss-content-max)] flex-col gap-3 px-4 py-6 text-xs text-slate-500 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-          <p>ScamShield AI · Scan before you trust.</p>
+          <p>ScamMentor · Scan before you trust.</p>
           <p className="max-w-xl md:text-right">
             Results are automated indicators, not a guarantee. A low score does not prove a site is safe, and a high score is
             not a legal finding.

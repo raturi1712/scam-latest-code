@@ -1,5 +1,5 @@
 /*
- * ScamShield AI design tokens: "Hybrid Cybersecurity Command Centre".
+ * ScamMentor design tokens: "Hybrid Cybersecurity Command Centre".
  *
  * One semantic token set, two themes:
  *   :root / [data-theme="light"]   premium light theme: white surfaces, grey panels, dark text
@@ -71,6 +71,9 @@
 
   /* Typography */
   --ss-font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Display: headings only. URL: links and domains, where every character matters. */
+  --ss-font-display: "Space Grotesk", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --ss-font-url: "Space Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --ss-font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
 
   /* Layout */

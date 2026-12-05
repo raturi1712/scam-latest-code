@@ -10,7 +10,7 @@ const LEGEND = [
   ["pass", "nothing concerning found"],
   ["warn", "worth a closer look"],
   ["fail", "a serious problem"],
-  ["unavailable", "could not be checked, so unknown"],
+  ["unavailable", "could not be checked this time"],
 ];
 
 /**

@@ -1,4 +1,4 @@
-# ScamShield AI
+# ScamMentor
 
 A rule-based website security and scam detection platform. Enter a URL and get a transparent 0 to 100 risk score, with the evidence and explanation behind every check. No AI or LLM APIs are used anywhere.
 
@@ -135,3 +135,27 @@ Risk levels use green (Low Risk), amber (Some Caution), orange (Suspicious) and 
 ## Scope
 
 This version is for regular users only. There is no admin panel, no roles and no moderation UI. Submitted reports are stored in Firestore for a future admin feature.
+
+## Public website reviews, SEO and moderation
+
+Every scan of a bare domain (`weasts.com`, not a deep link) is saved as that domain's public review at
+`/check-website/{domain}` (collection `domains/{domain}`). Deep links are never published; if their
+domain has no review yet, the bare domain is scanned once in the background.
+
+- **Reuse:** a search for a domain checked recently returns the saved review (`cached: true`): 7 days
+  for a complete Low Risk result, 24 hours otherwise. Rescan forces a new scan unless the saved one is
+  under 10 minutes old. Rules: `lib/domains/review.js`.
+- **SEO:** titles, descriptions, canonical URLs, robots tags, Open Graph and JSON-LD per review page;
+  `robots.txt`, `/sitemap.xml` (fixed pages), `/sitemap-index.xml` and `/sitemaps/domains-{n}.xml`
+  (50,000 reviews each). Only reviews with real results are indexed (`isIndexableScan`). `proxy.js`
+  redirects non-canonical addresses (308) and answers invalid domains with a real 404.
+  Set `NEXT_PUBLIC_SITE_URL` to the production origin and submit `/sitemap-index.xml` in Google Search Console.
+- **Community reports:** points are unchanged (2 reporters -10, 3-4 -20, 5+ -30, verified at least -20).
+  Verified-email accounts count individually, anonymous and guest reports once per network, and one
+  network at most twice. Bursts of reports are held until a moderator verifies them. Moderator
+  decisions are kept when a report is resent. Review pages recount reports on every change.
+- **Moderation:** `/admin/reports`. Grant access with
+  `node --env-file=.env.local scripts/set-admin.mjs someone@example.com`, then sign in there.
+
+After pulling these changes, deploy the new indexes: `npx firebase-tools deploy --only firestore`.
+Optionally add a Firestore TTL policy on `rateLimits.expiresAt`.

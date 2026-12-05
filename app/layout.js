@@ -1,7 +1,13 @@
 import { Inter } from "next/font/google";
+import "@fontsource/space-grotesk/latin-500.css";
+import "@fontsource/space-grotesk/latin-600.css";
+import "@fontsource/space-grotesk/latin-700.css";
+import "@fontsource/space-mono/latin-400.css";
+import "@fontsource/space-mono/latin-700.css";
 import "./globals.css";
 import { Providers } from "@/components/layout/Providers";
 import { THEME_SCRIPT } from "@/components/layout/theme";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -10,12 +16,29 @@ const inter = Inter({
 });
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "ScamShield AI | Check if a website is a scam",
-    template: "%s | ScamShield AI",
+    default: `${SITE_NAME} | Know if a website is safe before you trust it`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Scan any website before you trust it. ScamShield AI checks domain age, SSL certificates, DNS, redirects, look-alike domains and more, then explains the risk in plain language.",
+  description: `${SITE_NAME} checks any link before you sign in or pay. It looks at domain age, SSL, DNS, redirects, look-alike domains and scam reports, then tells you in plain words whether the site is safe.`,
+  applicationName: SITE_NAME,
+  publisher: SITE_NAME,
+  creator: SITE_NAME,
+  keywords: ["scam checker", "is this website safe", "phishing link checker", "fake website check", "website reputation", SITE_NAME],
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    title: `${SITE_NAME} | Know if a website is safe before you trust it`,
+    description: `Paste any link and ${SITE_NAME} explains, in plain words, whether it is safe to sign in or pay.`,
+  },
+  twitter: {
+    card: "summary",
+    title: `${SITE_NAME} | Know if a website is safe before you trust it`,
+    description: `Paste any link and ${SITE_NAME} explains, in plain words, whether it is safe to sign in or pay.`,
+  },
 };
 
 export const viewport = {

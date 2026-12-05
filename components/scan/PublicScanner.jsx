@@ -3,34 +3,33 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, History, ScanSearch } from "lucide-react";
-import { useAuth } from "@/components/auth/AuthProvider";
-import { ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { Globe, ScanSearch } from "lucide-react";
 import { Alert, EmptyState } from "@/components/ui/Feedback";
-import { IconSquare } from "@/components/ui/IconSquare";
 import { runScan } from "@/lib/services/scan-service";
+import { ExampleSites } from "./HeroScan";
 import { ScanForm } from "./ScanForm";
 import { ScanProgress } from "./ScanProgress";
 import { ScanReport } from "./ScanReport";
 
 /**
  * Public scanner used on /check. Reads ?url=, runs the scan and shows the report inline.
- * Nothing is stored for anonymous visitors; signed-in users are sent to the app scanner.
+ * The site has no accounts: every visitor scans here and sees the report on this page.
  */
 export function PublicScanner() {
   const router = useRouter();
   const params = useSearchParams();
   const queryUrl = params.get("url") || "";
-  const { account, loading: authLoading } = useAuth();
 
   const [state, setState] = useState({ status: "idle", url: "", scan: null, error: null });
+  // Checks that have already finished while a scan is still running.
+  const [partial, setPartial] = useState([]);
   const started = useRef("");
 
-  const scan = useCallback(async (url) => {
+  const scan = useCallback(async (url, { fresh = false } = {}) => {
     setState({ status: "scanning", url, scan: null, error: null });
+    setPartial([]);
     try {
-      const result = await runScan(url);
+      const result = await runScan(url, { fresh, onCheck: (check) => setPartial((done) => [...done.filter((c) => c.id !== check.id), check]) });
       setState({ status: "done", url, scan: result, error: null });
     } catch (error) {
       setState({ status: "error", url, scan: null, error: error.message });
@@ -38,16 +37,11 @@ export function PublicScanner() {
   }, []);
 
   useEffect(() => {
-    if (authLoading || !queryUrl) return;
-    if (account) {
-      // Signed-in (or preview) users get history and saved reports in the app.
-      router.replace(`/scan?url=${encodeURIComponent(queryUrl)}`);
-      return;
-    }
+    if (!queryUrl) return;
     if (started.current === queryUrl) return;
     started.current = queryUrl;
     scan(queryUrl);
-  }, [authLoading, account, queryUrl, router, scan]);
+  }, [queryUrl, scan]);
 
   function submit(url) {
     started.current = url;
@@ -58,54 +52,63 @@ export function PublicScanner() {
   const busy = state.status === "scanning";
 
   return (
-    <div className="space-y-6">
-      <div className="no-print">
-        <ScanForm key={queryUrl} size="lg" defaultValue={queryUrl} onScan={submit} loading={busy} label="Website to scan" />
-      </div>
+    <>
+      <section className="no-print relative overflow-hidden border-b border-line bg-surface">
+        <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(55%_90%_at_50%_0%,#000,transparent)]" aria-hidden="true" />
+        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+          <p className="eyebrow mb-2">Website scanner</p>
+          <h1 className="text-3xl font-bold tracking-tight text-fg sm:text-[2.5rem]">Check a website before you trust it</h1>
+          <p className="mt-2 max-w-2xl text-[1.0625rem] text-muted">
+            Paste a link or domain. The scan runs on our server, so you never have to open the site yourself.
+          </p>
+          <div className="mt-7 max-w-3xl">
+            <ScanForm key={queryUrl} size="lg" defaultValue={queryUrl} onScan={submit} loading={busy} label="Website to scan" />
+            {state.status === "idle" && !queryUrl ? <ExampleSites onPick={submit} className="mt-4" /> : null}
+          </div>
+        </div>
+      </section>
 
-      {state.status === "idle" && !queryUrl ? (
-        <EmptyState
-          icon={ScanSearch}
-          title="Enter a website to scan"
-          description="Paste any link or domain above. You will get a risk score from 0 to 100 with the evidence behind every check."
-        />
-      ) : null}
+      <div className="print-full mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        {state.status === "idle" && !queryUrl ? (
+          <EmptyState
+            icon={ScanSearch}
+            title="Your report will appear here"
+            description="You will get a trust score from 0 to 100, a breakdown of the link, the reasons behind the verdict and what to do next."
+          />
+        ) : null}
 
-      {busy || (state.status === "idle" && queryUrl) ? <ScanProgress url={state.url || queryUrl} /> : null}
+        {busy || (state.status === "idle" && queryUrl) ? <ScanProgress url={state.url || queryUrl} checks={busy ? partial : []} /> : null}
 
-      {state.status === "error" ? (
-        <Alert tone="error" title="The scan could not be completed">
-          {state.error}
-        </Alert>
-      ) : null}
+        {state.status === "error" ? (
+          <Alert tone="error" title="The scan could not be completed">
+            {state.error}
+          </Alert>
+        ) : null}
 
-      {state.status === "done" ? (
-        <>
+        {state.status === "done" && state.scan.reviewPath ? (
+          <p className="no-print flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
+            <Globe className="size-4 shrink-0 text-primary" strokeWidth={2} aria-hidden="true" />
+            {state.scan.cached ? "Showing the saved result from the last check of this website." : "This result is now on the website's public review page."}
+            <Link href={state.scan.reviewPath} prefetch={true} className="font-medium text-primary-ink hover:underline">
+              Open public review page
+            </Link>
+          </p>
+        ) : null}
+
+        {state.status === "done" ? (
           <ScanReport
             scan={state.scan}
-            onRescan={() => scan(state.scan.url)}
-            shareUrl={typeof window !== "undefined" ? `${window.location.origin}/check?url=${encodeURIComponent(state.scan.url)}` : undefined}
+            onRescan={() => scan(state.scan.url, { fresh: true })}
+            shareUrl={
+              typeof window === "undefined"
+                ? undefined
+                : state.scan.reviewPath
+                  ? `${window.location.origin}${state.scan.reviewPath}`
+                  : `${window.location.origin}/check?url=${encodeURIComponent(state.scan.url)}`
+            }
           />
-          <Card tone="subtle" className="no-print flex flex-col gap-5 px-6 py-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex gap-4">
-              <IconSquare icon={History} />
-              <div>
-                <h2 className="text-base font-semibold text-fg">Keep a history of your scans</h2>
-                <p className="mt-1 text-sm text-muted">
-                  Create a free account to save reports, track sites over time and rescan with one click.{" "}
-                  <Link href="/login" className="font-medium text-primary-ink hover:underline">
-                    Already have one? Sign in
-                  </Link>
-                </p>
-              </div>
-            </div>
-            <ButtonLink href="/register" className="shrink-0">
-              Create free account
-              <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
-            </ButtonLink>
-          </Card>
-        </>
-      ) : null}
-    </div>
+        ) : null}
+      </div>
+    </>
   );
 }

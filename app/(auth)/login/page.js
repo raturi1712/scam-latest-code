@@ -1,3 +1,12 @@
+// LOGIN DISABLED FOR NOW: this route just sends visitors to the home page.
+// To turn it back on, delete the redirect below and uncomment the original code.
+import { redirect } from "next/navigation";
+
+export default function Page() {
+  redirect("/");
+}
+
+/* ---- Original code (commented out) ----
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/AuthForms";
 import { PageLoader } from "@/components/ui/Feedback";
@@ -11,3 +20,4 @@ export default function Page() {
     </Suspense>
   );
 }
+---- end of original code ---- */

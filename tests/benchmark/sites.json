@@ -1,0 +1,343 @@
+{
+  "about": "Websites used to validate the scoring (Dec 2026). Addresses are defanged (hxxp, [.]) on purpose: several are live phishing pages. Do not open them in a browser. Scam sites go offline quickly, so later runs will see some of them unreachable.",
+  "sources": {
+    "phishing": "OpenPhish live feed (openphish.com), 5 Dec 2026",
+    "fake-shop": "Verbraucherzentrale Hamburg fake-shop list (vzhh.de), reported Sept-Nov 2026",
+    "legitimate": "Established brands, small independent shops and personal sites",
+    "borderline": "Real shop with poor customer reviews (weasts.com)"
+  },
+  "sites": [
+    {
+      "category": "phishing",
+      "url": "hxxp://www[.]bancol-three[.]vercel[.]app/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://pgslot-truewallet-official[.]pages[.]dev/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxps://infosec[.]fit/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxps://accounts[.]zoriveli[.]com/fl/SV9aLQ/SLEaMVILOZ"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://bybitr[.]top/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://a32tr-2[.]aidalarue80y544ils3[.]workers[.]dev/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxps://whastsaqq[.]com/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxps://stalwart-duckanoo-51434b[.]netlify[.]app/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxps://go6739[.]craftum[.]io/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://jaiminijain[.]github[.]io/netflix"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://m[.]105655999[.]com/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://m[.]1086ss[.]com/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxps://site-bhngsgown[.]godaddysites[.]com/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxps://www[.]roblox[.]com[.]ss/users/5827510563/profile"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxps://lamokotivanafamillycashapp[.]blogspot[.]com/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://m[.]105666555[.]com/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxps://kucinlogn4[.]gitbook[.]io/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxps://mydpd[.]wsfkp[.]help/track-ch"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://criyptomcomlogin[.]webflow[.]io/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://jamsonwin9[.]pro/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://bloxshade[.]vip/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://gamesec[.]live/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://m[.]01122299[.]com/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxp://m[.]1036l[.]com/"
+    },
+    {
+      "category": "phishing",
+      "url": "hxxps://aramex[.]qv-track-au[.]com/"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://balkunstrom[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://balkonstrim[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://franke-kaufhaus[.]de"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://wollewerk[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://kiezstoff[.]shop"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://matratzeca[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://denuppad[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://tawagold[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://heckmeist[.]shop"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://zalurexen[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://jcs-technologies[.]de"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://beliebteapotheken[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://leisewind[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://wooud[.]de"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://auktionshaus-reichmann[.]de"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://rollopark[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://waschmaschinenanschluss[.]hamburg"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://starkg[.]de"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://grinmeup[.]shop"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://newblue-tradingshop[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://goia-direkt[.]de"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://steampunk-welt[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://brettspielmeister[.]shop"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://klimatmas[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://purekaffee[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://dankers-containers[.]de"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://heizholz-express[.]com"
+    },
+    {
+      "category": "fake-shop",
+      "url": "hxxps://kochende[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://google[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://wikipedia[.]org"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://amazon[.]in"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://github[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://flipkart[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://hdfcbank[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://paypal[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://bbc[.]co[.]uk"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://allbirds[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://colourpop[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://deathwishcoffee[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://beardbrand[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://ugmonk[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://bombayshirts[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://thesouledstore[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://nicobar[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://chaipoint[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://bluebottlecoffee[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://tentree[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://brooklinen[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://danluu[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://jvns[.]ca"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://kottke[.]org"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://daringfireball[.]net"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://manufactum[.]de"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://avocadostore[.]de"
+    },
+    {
+      "category": "borderline",
+      "url": "hxxps://weasts[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://hiutdenim[.]co[.]uk"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://fairphone[.]com"
+    },
+    {
+      "category": "legitimate",
+      "url": "hxxps://bellroy[.]com"
+    }
+  ]
+}

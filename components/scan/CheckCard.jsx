@@ -11,6 +11,7 @@ import {
   CircleHelp,
   CircleSlash,
   FileSearch,
+  Flag,
   Globe,
   Info,
   Lightbulb,
@@ -20,6 +21,9 @@ import {
   Radar,
   ScanSearch,
   Server,
+  ShoppingBag,
+  ShieldX,
+  TrendingUp,
   TriangleAlert,
   UserRoundX,
 } from "lucide-react";
@@ -39,6 +43,10 @@ export const CHECK_ICONS = {
   content: FileSearch,
   "safe-browsing": Radar,
   virustotal: Bug,
+  "threat-lists": ShieldX,
+  popularity: TrendingUp,
+  shop: ShoppingBag,
+  "community-reports": Flag,
 };
 
 /**
@@ -80,7 +88,7 @@ export const STATUS_META = {
     action: "Treat this as a serious warning. Do not sign in, pay or download anything from this site.",
   },
   unavailable: {
-    label: "Unavailable",
+    label: "Unable to verify",
     tone: "neutral",
     icon: CircleHelp,
     severity: "Unknown",
@@ -96,7 +104,7 @@ export const STATUS_META = {
     action: null,
   },
   skipped: {
-    label: "Unavailable",
+    label: "Unable to verify",
     tone: "neutral",
     icon: CircleSlash,
     severity: "Not checked",
@@ -158,7 +166,6 @@ export function CheckDetail({ check, id }) {
   const meta = STATUS_META[check.status] || STATUS_META.info;
   const [showEvidence, setShowEvidence] = useState(false);
   const action = check.action ?? meta.action;
-  const points = check.findings.reduce((sum, finding) => sum + finding.points, 0);
   const evidenceId = `${id || `detail-${check.id}`}-evidence`;
 
   return (
@@ -183,12 +190,8 @@ export function CheckDetail({ check, id }) {
               ))}
             </ul>
           ) : null}
-          {points > 0 ? (
-            <p className="mt-2 text-xs text-muted">
-              Adds {points} point{points === 1 ? "" : "s"} to the risk score.
-            </p>
-          ) : check.status === "unavailable" ? (
-            <p className="mt-2 text-xs text-muted">Adds no points to the risk score, and is not counted as safe.</p>
+          {check.status === "unavailable" ? (
+            <p className="mt-2 text-xs text-muted">We could not verify this, so it counts neither for nor against the site.</p>
           ) : null}
         </div>
       </div>

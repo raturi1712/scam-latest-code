@@ -44,7 +44,7 @@ function Legend({ className }) {
 
 /** Scans per day for the last week, stacked by risk level. */
 export function ActivityChart({ data }) {
-  const total = data.reduce((sum, day) => sum + day.safe + day.low + day.suspicious + day.high, 0);
+  const total = data.reduce((sum, day) => sum + day.safe + day.medium + day.high, 0);
   return (
     <figure>
       <Legend className="mb-4 flex flex-wrap gap-x-4 gap-y-1.5" />

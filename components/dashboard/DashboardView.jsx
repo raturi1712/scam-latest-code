@@ -114,7 +114,7 @@ function RecentScansTable({ scans }) {
 }
 
 function LatestFindings({ scans }) {
-  const risky = scans.filter((scan) => scan.level === "high" || scan.level === "suspicious").slice(0, 5);
+  const risky = scans.filter((scan) => scan.level === "high" || scan.level === "medium").slice(0, 5);
   if (risky.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
@@ -122,7 +122,7 @@ function LatestFindings({ scans }) {
           <ShieldCheck className="size-5" strokeWidth={1.9} />
         </span>
         <p className="text-sm font-medium text-fg">No risky sites detected</p>
-        <p className="max-w-xs text-xs text-muted">Suspicious and high-risk results from your scans will be flagged here.</p>
+        <p className="max-w-xs text-xs text-muted">Medium and high-risk results from your scans will be flagged here.</p>
       </div>
     );
   }
@@ -254,7 +254,7 @@ export function DashboardView() {
             <Card as="section" aria-labelledby="findings-heading" className="min-w-0">
               <CardHeader
                 title={<span id="findings-heading">Latest security findings</span>}
-                description="Suspicious and high-risk results"
+                description="Medium and high-risk results"
               />
               {loading ? (
                 <div className="space-y-2.5 p-5">
