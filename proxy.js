@@ -32,7 +32,7 @@ export function proxy(request) {
 
 const NOT_A_DOMAIN_PAGE = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Not a valid website address | ScamShield AI</title>
+<meta name="robots" content="noindex"><title>Not a valid website address | ScamMentor</title>
 <style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#f8fafc;color:#0f172a}
 main{max-width:28rem;padding:2rem;text-align:center}a{color:#2563eb;font-weight:600}</style></head>
 <body><main><p>Error 404</p><h1>That is not a valid website address</h1>

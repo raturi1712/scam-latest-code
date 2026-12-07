@@ -23,7 +23,7 @@ export default function WebsiteReviewsPage() {
       <PageHeading
         eyebrow="Website reviews"
         title="Is this website a scam or legit?"
-        description="Every website checked on ScamShield AI gets a public review with its trust score and the evidence behind it. Check a site, or browse the latest reviews."
+        description="Every website checked on ScamMentor gets a public review with its trust score and the evidence behind it. Check a site, or browse the latest reviews."
       />
       <div className="max-w-3xl">
         <HeroScan />

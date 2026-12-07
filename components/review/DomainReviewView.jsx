@@ -151,7 +151,7 @@ function CommunityReports({ name, community, check, domainKey }) {
     <Card as="section" aria-labelledby="community-heading">
       <CardHeader
         title={<span id="community-heading">Community reports about {name}</span>}
-        description="Reports from people who used ScamShield AI's Report a Site form in the last 6 months."
+        description="Reports from people who used ScamMentor's Report a Site form in the last 6 months."
         action={
           <Link href={`/report-website?url=${encodeURIComponent(`https://${domainKey}/`)}`} className="no-print text-sm font-medium text-primary-ink hover:underline">
             Report this website
