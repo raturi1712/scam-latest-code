@@ -9,15 +9,17 @@ import { domainKeyFromParam, reviewPath } from "@/lib/domains/review";
  *   inside a streaming boundary would otherwise be sent with status 200).
  */
 export function proxy(request) {
-  const segment = request.nextUrl.pathname.split("/")[2] || "";
+  const parts = request.nextUrl.pathname.split("/");
+  // /check-website/all/{n}: pages of the A–Z list. Only whole numbers from 2 up exist (page 1 is /check-website).
+  if (parts[2] === "all" && parts.length === 4) {
+    return /^[1-9]\d{0,5}$/.test(parts[3]) && Number(parts[3]) >= 2 ? NextResponse.next() : notFoundPage();
+  }
+
+  const segment = parts[2] || "";
   const key = domainKeyFromParam(segment);
 
   if (!key) {
-    // Next.js ignores a custom status on rewrites, so the 404 page is answered here directly.
-    return new NextResponse(NOT_A_DOMAIN_PAGE, {
-      status: 404,
-      headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=3600" },
-    });
+    return notFoundPage();
   }
 
   if (segment !== key || request.nextUrl.search) {
@@ -30,6 +32,14 @@ export function proxy(request) {
   return NextResponse.next();
 }
 
+/** Next.js ignores a custom status on rewrites, so the 404 page is answered here directly. */
+function notFoundPage() {
+  return new NextResponse(NOT_A_DOMAIN_PAGE, {
+    status: 404,
+    headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=3600" },
+  });
+}
+
 const NOT_A_DOMAIN_PAGE = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>Not a valid website address | ScamMentor</title>
@@ -40,5 +50,5 @@ main{max-width:28rem;padding:2rem;text-align:center}a{color:#2563eb;font-weight:
 <p><a href="/check-website">Browse website reviews</a> or <a href="/check">check a website</a>.</p></main></body></html>`;
 
 export const config = {
-  matcher: "/check-website/:domain",
+  matcher: ["/check-website/:domain", "/check-website/all/:page"],
 };

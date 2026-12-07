@@ -6,7 +6,8 @@ import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Feedback";
 import { PageHeading } from "@/components/ui/PageHeading";
 import { reviewPath } from "@/lib/domains/review";
-import { getRecentDomains } from "@/lib/server/sitemaps";
+import { AllDomainsList } from "@/components/review/AllDomainsList";
+import { getAllDomainsPage, getRecentDomains } from "@/lib/server/sitemaps";
 import { formatUtcDateTime } from "@/lib/utils/format";
 
 export const metadata = {
@@ -36,8 +37,21 @@ export default function WebsiteReviewsPage() {
           <RecentDomains />
         </Suspense>
       </section>
+      <section aria-labelledby="all-heading" className="mt-12">
+        <h2 id="all-heading" className="text-lg font-semibold text-fg">
+          All website reviews (A–Z)
+        </h2>
+        <Suspense fallback={<Skeleton className="mt-4 h-64 w-full" />}>
+          <AllDomains />
+        </Suspense>
+      </section>
     </div>
   );
+}
+
+async function AllDomains() {
+  const { domains, pageCount } = await getAllDomainsPage(1);
+  return <AllDomainsList domains={domains} page={1} pageCount={pageCount} />;
 }
 
 async function RecentDomains() {
