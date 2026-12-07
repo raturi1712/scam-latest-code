@@ -27,8 +27,11 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { IconSquare } from "@/components/ui/IconSquare";
 import { RISK_LEVELS, TRUST_BANDS } from "@/lib/scoring/levels";
+import { homeMetadata } from "@/lib/seo/home-metadata";
 import { homeStructuredData, jsonLd } from "@/lib/seo/structured-data";
 import { SITE_URL } from "@/lib/site";
+
+export const metadata = homeMetadata;
 
 const STATS = [
   {
