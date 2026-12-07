@@ -9,7 +9,19 @@ import { domainKeyFromParam, reviewPath } from "@/lib/domains/review";
  *   inside a streaming boundary would otherwise be sent with status 200).
  */
 export function proxy(request) {
-  const parts = request.nextUrl.pathname.split("/");
+  const { pathname } = request.nextUrl;
+
+  // A path ending in "/": next.config.mjs turns off Next.js's own redirect for these, so that old pages of
+  // the previous site (/some-old-post/) match their redirect in next.config.mjs directly. Any other path
+  // loses the slash here, as Next.js would do: 308, query kept. (A plain URL is used because nextUrl
+  // would put the slash back.)
+  if (pathname.length > 1 && pathname.endsWith("/")) {
+    const url = new URL(request.url);
+    url.pathname = url.pathname.replace(/\/+$/, "") || "/";
+    return NextResponse.redirect(url, 308);
+  }
+
+  const parts = pathname.split("/");
   // /check-website/all/{n}: pages of the A–Z list. Only whole numbers from 2 up exist (page 1 is /check-website).
   if (parts[2] === "all" && parts.length === 4) {
     return /^[1-9]\d{0,5}$/.test(parts[3]) && Number(parts[3]) >= 2 ? NextResponse.next() : notFoundPage();
@@ -50,5 +62,10 @@ main{max-width:28rem;padding:2rem;text-align:center}a{color:#2563eb;font-weight:
 <p><a href="/check-website">Browse website reviews</a> or <a href="/check">check a website</a>.</p></main></body></html>`;
 
 export const config = {
-  matcher: ["/check-website/:domain", "/check-website/all/:page"],
+  matcher: [
+    "/check-website/:domain",
+    "/check-website/all/:page",
+    // Any path ending in "/" except the root and Next.js internals (see the top of proxy()).
+    "/((?!_next/).+/)",
+  ],
 };

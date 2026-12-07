@@ -14,6 +14,13 @@ const GROUPS = [
     ],
   },
   {
+    title: "Company",
+    links: [
+      { href: "/about-us", label: "About us" },
+      { href: "/contact-us", label: "Contact us" },
+    ],
+  },
+  {
     title: "Report fraud",
     links: [
       { href: "/report-website", label: "Report a suspicious site" },
@@ -27,7 +34,7 @@ const GROUPS = [
 export function SiteFooter() {
   return (
     <footer className="no-print bg-[#0b1120] text-slate-300">
-      <div className="mx-auto grid max-w-[var(--ss-content-max)] gap-12 px-4 pb-12 pt-16 sm:px-6 md:grid-cols-[1.5fr_repeat(2,1fr)] lg:px-8">
+      <div className="mx-auto grid max-w-[var(--ss-content-max)] gap-12 px-4 pb-12 pt-16 sm:px-6 md:grid-cols-[1.5fr_repeat(3,1fr)] lg:px-8">
         <div>
           <Logo tone="light" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">

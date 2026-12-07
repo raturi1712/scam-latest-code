@@ -27,6 +27,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { IconSquare } from "@/components/ui/IconSquare";
 import { RISK_LEVELS, TRUST_BANDS } from "@/lib/scoring/levels";
+import { homeStructuredData, jsonLd } from "@/lib/seo/structured-data";
+import { SITE_URL } from "@/lib/site";
 
 const STATS = [
   {
@@ -154,6 +156,8 @@ const WRAP = "mx-auto max-w-(--ss-content-max) px-4 sm:px-6 lg:px-8";
 export default function LandingPage() {
   return (
     <>
+      {/* The site's name, address and logo for search engines (see lib/seo/structured-data.js). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(homeStructuredData(SITE_URL)) }} />
       {/* 1. Hero: the scanner, then a scam link taken apart */}
       <section className="relative overflow-hidden border-b border-line bg-surface">
         <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_55%_at_50%_20%,#000,transparent)]" aria-hidden="true" />

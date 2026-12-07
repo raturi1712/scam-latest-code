@@ -6,6 +6,7 @@ import { DomainReviewView } from "@/components/review/DomainReviewView";
 import { Skeleton } from "@/components/ui/Feedback";
 import { domainKeyFromParam, reviewPath } from "@/lib/domains/review";
 import { getDomainReview } from "@/lib/server/domain-reviews";
+import { jsonLd, organizationId, organizationNode, websiteId, websiteNode } from "@/lib/seo/structured-data";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
@@ -87,16 +88,16 @@ async function DomainReviewContent({ params }) {
   );
 }
 
-/** Schema.org description of the page: the review page itself, its breadcrumb trail and its publisher. */
+/** Schema.org description of the page: the review page itself, its breadcrumb trail, the site and its publisher. */
 function structuredData(key, name, review) {
   const url = absoluteUrl(reviewPath(key));
   const { title, description } = seoText(name);
   const firstSeen = Number.isFinite(review.firstSeenAt) ? new Date(review.firstSeenAt).toISOString() : undefined;
-  const publisher = { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL, logo: absoluteUrl("/icon.svg") };
   return {
     "@context": "https://schema.org",
     "@graph": [
-      publisher,
+      organizationNode(SITE_URL),
+      websiteNode(SITE_URL),
       {
         "@type": "WebPage",
         "@id": url,
@@ -104,11 +105,11 @@ function structuredData(key, name, review) {
         name: `${title} | ${SITE_NAME}`,
         description,
         inLanguage: "en",
-        isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+        isPartOf: { "@id": websiteId(SITE_URL) },
         about: { "@type": "WebSite", name, url: `https://${key}/` },
         ...(firstSeen ? { datePublished: firstSeen } : {}),
         dateModified: review.scan.scannedAt,
-        publisher: { "@id": `${SITE_URL}/#organization` },
+        publisher: { "@id": organizationId(SITE_URL) },
         breadcrumb: { "@id": `${url}#breadcrumb` },
       },
       {
@@ -122,11 +123,6 @@ function structuredData(key, name, review) {
       },
     ],
   };
-}
-
-/** JSON for a <script> tag: "<" is escaped so no value can close the tag. */
-function jsonLd(data) {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 function ReviewSkeleton() {

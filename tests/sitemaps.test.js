@@ -41,7 +41,14 @@ test("with no reviews the index lists only the static sitemap", () => {
 
 test("the static sitemap keeps every fixed page", () => {
   const { staticEntries } = build([]);
-  assert.deepEqual(locs(staticEntries), [`${SITE}/`, `${SITE}/check`, `${SITE}/check-website`, `${SITE}/report-website`]);
+  assert.deepEqual(locs(staticEntries), [
+    `${SITE}/`,
+    `${SITE}/check`,
+    `${SITE}/check-website`,
+    `${SITE}/report-website`,
+    `${SITE}/about-us`,
+    `${SITE}/contact-us`,
+  ]);
   assert.equal(staticEntries.length, STATIC_PAGES.length);
 });
 
