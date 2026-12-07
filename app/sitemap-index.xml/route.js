@@ -1,8 +1,6 @@
-import { getDomainSitemapCount, sitemapIndexXml, xmlResponse } from "@/lib/server/sitemaps";
+import { absoluteUrl } from "@/lib/site";
 
-/** /sitemap-index.xml: lists the fixed-page sitemap and every domain review sitemap. Referenced from robots.txt. */
-export async function GET() {
-  const count = await getDomainSitemapCount();
-  const paths = ["/sitemap.xml", ...Array.from({ length: count }, (_, index) => `/sitemaps/domains-${index}.xml`)];
-  return xmlResponse(sitemapIndexXml(paths));
+/** /sitemap-index.xml: the old address of the sitemap index, which is now /sitemap.xml. */
+export function GET() {
+  return Response.redirect(absoluteUrl("/sitemap.xml"), 301);
 }

@@ -14,7 +14,7 @@ export default function robots() {
         disallow: ["/api/", "/admin", "/check?", "/report-website?"],
       },
     ],
-    sitemap: [`${SITE_URL}/sitemap-index.xml`],
+    sitemap: [`${SITE_URL}/sitemap.xml`],
     host: SITE_URL,
   };
 }

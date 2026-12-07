@@ -146,10 +146,11 @@ domain has no review yet, the bare domain is scanned once in the background.
   for a complete Low Risk result, 24 hours otherwise. Rescan forces a new scan unless the saved one is
   under 10 minutes old. Rules: `lib/domains/review.js`.
 - **SEO:** titles, descriptions, canonical URLs, robots tags, Open Graph and JSON-LD per review page;
-  `robots.txt`, `/sitemap.xml` (fixed pages), `/sitemap-index.xml` and `/sitemaps/domains-{n}.xml`
-  (50,000 reviews each). Only reviews with real results are indexed (`isIndexableScan`). `proxy.js`
-  redirects non-canonical addresses (308) and answers invalid domains with a real 404.
-  Set `NEXT_PUBLIC_SITE_URL` to the production origin and submit `/sitemap-index.xml` in Google Search Console.
+  `robots.txt`; `/sitemap.xml` is the sitemap index, listing `/sitemap-static.xml` (fixed pages) and
+  `/sitemaps/domains-{n}.xml` (5,000 reviews each), with `lastmod` from the scan dates (`lib/seo/sitemap-xml.js`).
+  `/sitemap-index.xml` redirects (301) to `/sitemap.xml`. Only reviews with real results are indexed
+  (`isIndexableScan`). `proxy.js` redirects non-canonical addresses (308) and answers invalid domains with a real 404.
+  Set `NEXT_PUBLIC_SITE_URL` to the production origin and submit `/sitemap.xml` in Google Search Console.
 - **Community reports:** points are unchanged (2 reporters -10, 3-4 -20, 5+ -30, verified at least -20).
   Verified-email accounts count individually, anonymous and guest reports once per network, and one
   network at most twice. Bursts of reports are held until a moderator verifies them. Moderator

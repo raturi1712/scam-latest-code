@@ -29,7 +29,7 @@ export async function GET() {
     "",
     "## Website reviews",
     "",
-    `Review pages follow the pattern ${absoluteUrl("/check-website/example.com")}. All of them are listed in the sitemap: ${absoluteUrl("/sitemap-index.xml")}`,
+    `Review pages follow the pattern ${absoluteUrl("/check-website/example.com")}. All of them are listed in the sitemap: ${absoluteUrl("/sitemap.xml")}`,
     "",
     ...(recent.length
       ? ["## Recently checked websites", "", ...recent.map((entry) => `- [Is ${entry.hostname} a scam or legit?](${absoluteUrl(reviewPath(entry.key))})`), ""]
