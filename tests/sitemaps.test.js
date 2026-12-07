@@ -48,6 +48,9 @@ test("the static sitemap keeps every fixed page", () => {
     `${SITE}/report-website`,
     `${SITE}/about-us`,
     `${SITE}/contact-us`,
+    `${SITE}/privacy-policy`,
+    `${SITE}/terms-and-conditions`,
+    `${SITE}/disclaimer`,
   ]);
   assert.equal(staticEntries.length, STATIC_PAGES.length);
 });

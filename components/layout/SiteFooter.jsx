@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { LEGAL_LINKS } from "@/lib/legal/content";
 import { Logo } from "./Logo";
 
 const GROUPS = [
@@ -21,6 +22,10 @@ const GROUPS = [
     ],
   },
   {
+    title: "Legal",
+    links: LEGAL_LINKS,
+  },
+  {
     title: "Report fraud",
     links: [
       { href: "/report-website", label: "Report a suspicious site" },
@@ -34,7 +39,7 @@ const GROUPS = [
 export function SiteFooter() {
   return (
     <footer className="no-print bg-[#0b1120] text-slate-300">
-      <div className="mx-auto grid max-w-[var(--ss-content-max)] gap-12 px-4 pb-12 pt-16 sm:px-6 md:grid-cols-[1.5fr_repeat(3,1fr)] lg:px-8">
+      <div className="mx-auto grid max-w-[var(--ss-content-max)] gap-12 px-4 pb-12 pt-16 sm:px-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.5fr_repeat(4,1fr)] lg:px-8">
         <div>
           <Logo tone="light" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">

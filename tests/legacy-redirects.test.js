@@ -14,7 +14,7 @@ import {
 const LEGACY_SLUGS = JSON.parse(readFileSync(new URL("./fixtures/legacy-site-slugs.json", import.meta.url), "utf8"));
 
 /** Old pages that exist again on the current site at the same address, so they need no redirect. */
-const SAME_ADDRESS = ["about-us", "contact-us"];
+const SAME_ADDRESS = ["about-us", "contact-us", "privacy-policy", "disclaimer"];
 
 /** Where a path is sent, using the same matching as Next.js for these simple rules: "/x/:rest*" matches /x and /x/anything. */
 function resolve(path) {
@@ -32,14 +32,14 @@ test("every page of the previous site is redirected or exists again", () => {
   assert.deepEqual(missing, []);
 });
 
-test("old About and Contact pages are not redirected: the new pages use the same addresses", () => {
+test("old About, Contact, Privacy Policy and Disclaimer pages are not redirected: the new pages use the same addresses", () => {
   for (const slug of SAME_ADDRESS) {
     assert.equal(resolve(`/${slug}`), null);
   }
 });
 
 test("current pages are never treated as old ones", () => {
-  for (const path of ["/", "/check", "/check-website", "/check-website/weasts.com", "/report-website", "/about-us", "/contact-us", "/api/scan", "/sitemap.xml"]) {
+  for (const path of ["/", "/check", "/check-website", "/check-website/weasts.com", "/report-website", "/about-us", "/contact-us", "/privacy-policy", "/terms-and-conditions", "/disclaimer", "/api/scan", "/sitemap.xml"]) {
     assert.equal(resolve(path), null, path);
   }
 });
@@ -61,7 +61,8 @@ test("attachment pages under a post follow the post", () => {
 });
 
 test("articles and info pages go home, archives go to the reviews directory", () => {
-  assert.equal(resolve("/disclaimer/"), "/");
+  assert.equal(resolve("/sample-page/"), "/");
+  assert.equal(resolve("/terms-conditions/"), "/terms-and-conditions", "the old terms page goes to the new terms page");
   assert.equal(resolve("/10-tips-to-stay-safe-and-secure-while-shopping-online/"), "/");
   assert.equal(resolve("/category/store-review/page/3/"), "/check-website");
   assert.equal(resolve("/author/admin1/page/2/"), "/check-website");
@@ -103,7 +104,7 @@ test("no redirect hides a page of the current site", () => {
 test("all redirects are permanent and point inside the site", () => {
   for (const rule of legacyRedirects()) {
     assert.equal(rule.permanent, true);
-    assert.match(rule.destination, /^\/(check-website(\/[a-z0-9.-]+)?)?$/);
+    assert.match(rule.destination, /^\/(check-website(\/[a-z0-9.-]+)?|terms-and-conditions)?$/);
     assert.match(rule.source, /^\/[a-z0-9_./-]+\/:rest\*$/);
   }
 });
