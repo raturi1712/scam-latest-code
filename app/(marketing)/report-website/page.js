@@ -9,6 +9,7 @@ import { PageHeading } from "@/components/ui/PageHeading";
 export const metadata = {
   title: "Report a suspicious website",
   description: "Tell us about a website you believe is a scam. Open to everyone, no account required.",
+  alternates: { canonical: "/report-website" },
 };
 
 const URGENT = [
