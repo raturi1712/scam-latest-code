@@ -122,7 +122,7 @@ export function DomainIntelligence({ info, domain }) {
                 {updated ? <Value>{updated}</Value> : <Missing>{notShown}</Missing>}
               </Fact>
             </div>
-            {info.source ? <p className="text-xs text-subtle">Source: RDAP via {info.source}</p> : null}
+            {info.source ? <p className="text-xs text-subtle">Source: {info.protocol} via {info.source}</p> : null}
 
             <ul className="space-y-1.5 text-[0.8125rem] leading-relaxed text-muted">
               <li className="flex gap-2">

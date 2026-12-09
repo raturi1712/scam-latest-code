@@ -91,6 +91,7 @@ export function getDomainInfo(scan, main) {
     privacyProtected: Boolean(data.privacyProtected),
     statuses: Array.isArray(data.statuses) ? data.statuses : [],
     source: data.source || null,
+    protocol: data.protocol || "RDAP",
     notApplicable: check.status === "info",
     hasDate: Boolean(registered),
     reason,
