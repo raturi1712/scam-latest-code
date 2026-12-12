@@ -6,6 +6,8 @@ import { DomainReviewView } from "@/components/review/DomainReviewView";
 import { Skeleton } from "@/components/ui/Feedback";
 import { domainKeyFromParam, reviewPath } from "@/lib/domains/review";
 import { getDomainReview } from "@/lib/server/domain-reviews";
+import { reviewSeoText } from "@/lib/seo/review-seo";
+import { getRecentDomains } from "@/lib/server/sitemaps";
 import { jsonLd, organizationId, organizationNode, websiteId, websiteNode } from "@/lib/seo/structured-data";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -19,13 +21,6 @@ import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
 /** The reviewed domain as people write it. Not the scan's final hostname, which may be a redirect target such as www. */
 const displayName = (key) => domainToUnicode(key) || key;
 
-function seoText(name) {
-  return {
-    title: `${name} Reviews | Check if the site is a scam or legit`,
-    description: `Check ${name} with our free website checker and find out whether it is safe, suspicious or potentially a scam.`,
-  };
-}
-
 export async function generateMetadata({ params }) {
   const { domain } = await params;
   const key = domainKeyFromParam(domain);
@@ -33,7 +28,7 @@ export async function generateMetadata({ params }) {
 
   const review = await getDomainReview(key);
   const name = displayName(key);
-  const { title, description } = seoText(name);
+  const { title, description } = reviewSeoText(name, review?.scan);
   const path = reviewPath(key);
   // Only reviews with real results are indexed; a domain that was never checked would be an empty page.
   const indexable = Boolean(review?.indexable);
@@ -41,13 +36,12 @@ export async function generateMetadata({ params }) {
   return {
     title,
     description,
-    keywords: [`${name} reviews`, `${name} scam`, `${name} safe`, `${name} legit`, "website reputation", "scam reviews"],
-    publisher: SITE_NAME,
+        publisher: SITE_NAME,
     alternates: { canonical: path },
     robots: indexable
       ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } }
       : { index: false, follow: true },
-    openGraph: { type: "website", url: path, siteName: SITE_NAME, locale: "en_US", title: `${title} | ${SITE_NAME}`, description },
+    openGraph: { type: "article", url: path, siteName: SITE_NAME, locale: "en_US", title: `${title} | ${SITE_NAME}`, description },
     twitter: { card: "summary", title: `${title} | ${SITE_NAME}`, description },
   };
 }
@@ -83,7 +77,7 @@ async function DomainReviewContent({ params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(key, name, review)) }} />
-      <DomainReviewView review={review} community={review.community} displayName={name} />
+      <DomainReviewView review={review} community={review.community} displayName={name} related={await relatedReviews(key)} />
     </>
   );
 }
@@ -91,7 +85,7 @@ async function DomainReviewContent({ params }) {
 /** Schema.org description of the page: the review page itself, its breadcrumb trail, the site and its publisher. */
 function structuredData(key, name, review) {
   const url = absoluteUrl(reviewPath(key));
-  const { title, description } = seoText(name);
+  const { title, description } = reviewSeoText(name, review.scan);
   const firstSeen = Number.isFinite(review.firstSeenAt) ? new Date(review.firstSeenAt).toISOString() : undefined;
   return {
     "@context": "https://schema.org",
@@ -123,6 +117,12 @@ function structuredData(key, name, review) {
       },
     ],
   };
+}
+
+/** Other recently checked sites, so each review links on to more reviews and none is a dead end for crawlers. */
+async function relatedReviews(key) {
+  const recent = await getRecentDomains();
+  return recent.filter((domain) => domain.key !== key).slice(0, 12);
 }
 
 function ReviewSkeleton() {
