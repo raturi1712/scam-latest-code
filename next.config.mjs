@@ -18,6 +18,12 @@ const nextConfig = {
     ];
   },
   partialPrefetching: true,
+  // With cacheComponents, generateMetadata output is streamed into <body> for any user agent not in this
+  // list. Setting it replaces Next.js's default list (node_modules/next/dist/shared/lib/router/utils/html-bots.js),
+  // so that list is copied here and Googlebot is added: its plain "Googlebot/2.1" UA is not matched by the
+  // default, which left the title, canonical and robots tags outside <head> for Google.
+  htmlLimitedBots:
+    /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i,
   turbopack: {
     rules: {
       "*.css": {
