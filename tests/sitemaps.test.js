@@ -43,7 +43,6 @@ test("the static sitemap keeps every fixed page", () => {
   const { staticEntries } = build([]);
   assert.deepEqual(locs(staticEntries), [
     `${SITE}/`,
-    `${SITE}/check`,
     `${SITE}/check-website`,
     `${SITE}/report-website`,
     `${SITE}/about-us`,
@@ -143,7 +142,6 @@ test("only /check-website gets a lastmod in the static sitemap: the newest revie
   const byLoc = Object.fromEntries(sitemaps.staticEntries.map((entry) => [entry.loc, entry.lastmod]));
   assert.equal(byLoc[`${SITE}/check-website`], "2026-12-06T08:00:00.000Z");
   assert.equal(byLoc[`${SITE}/`], null);
-  assert.equal(byLoc[`${SITE}/check`], null);
   assert.equal(byLoc[`${SITE}/report-website`], null);
   assert.equal(sitemaps.index[0].lastmod, "2026-12-06T08:00:00.000Z");
 });
