@@ -40,6 +40,12 @@ function popularityText(check) {
   };
 }
 
+function ownerHiddenText(check) {
+  return has(check, "owner-hidden")
+    ? " The owner's identity is also hidden in the public registration record, so it is hard to find out who is behind the site."
+    : "";
+}
+
 function domainAgeText(check) {
   if (!check) return null;
   if (check.status === "unavailable") {
@@ -54,7 +60,13 @@ function domainAgeText(check) {
   if (has(check, "domain-new") || has(check, "domain-young")) {
     return {
       tone: "bad",
-      text: `This website was set up only recently${age ? ` (${age} ago)` : ""}. Most scam sites are only a few weeks or months old, because they are shut down once people report them. A new website is not automatically a scam, but it has no track record yet, so be careful.`,
+      text: `This website was set up only recently${age ? ` (${age} ago)` : ""}. Most scam sites are only a few weeks or months old, because they are shut down once people report them. A new website is not automatically a scam, but it has no track record yet, so be careful.${ownerHiddenText(check)}`,
+    };
+  }
+  if (has(check, "domain-recent")) {
+    return {
+      tone: "neutral",
+      text: `This website was set up ${age ? `${age} ago` : "less than two years ago"}. That is past the age at which most scam sites disappear, but it is still a short track record, so it counts slightly against the trust score.${ownerHiddenText(check)}`,
     };
   }
   return {

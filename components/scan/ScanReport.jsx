@@ -105,7 +105,7 @@ function Tally({ label, value, tone }) {
  * Technical detail is collapsed at the end. Visitors see the trust score (100 = no warning signs).
  * `shareUrl` is what "Copy report link" copies.
  */
-export function ScanReport({ scan, onRescan, rescanning = false, shareUrl }) {
+export function ScanReport({ scan, onRescan, rescanning = false, shareUrl, compact = false }) {
   const toast = useToast();
   const level = getLevel(scan.level);
   const color = LEVEL_COLORS[scan.level];
@@ -116,7 +116,9 @@ export function ScanReport({ scan, onRescan, rescanning = false, shareUrl }) {
   const { main, technical } = splitChecks(scan.checks);
   const tally = tallyChecks(main);
   const domainInfo = getDomainInfo(scan, main);
-  const { positives } = buildSignals(main, technical, domainInfo);
+  const { positives, concerns } = buildSignals(main, technical, domainInfo);
+  // "No warning signs" would contradict a Low Risk result that still has minor notes.
+  const headline = scan.level === "safe" && concerns.length > 0 ? "Likely safe, with minor notes" : HEADLINES[scan.level] || level.label;
 
   async function copyLink() {
     const link = shareUrl || window.location.href;
@@ -133,6 +135,16 @@ export function ScanReport({ scan, onRescan, rescanning = false, shareUrl }) {
       {/* A. Verdict */}
       <Card as="section" shadow="lg" className="overflow-hidden" aria-labelledby="verdict-heading">
         <div className="h-1.5" style={{ background: color.solid }} aria-hidden="true" />
+        {compact ? (
+          <div className="px-5 py-5 sm:px-8">
+            <h2 id="verdict-heading" className="text-lg font-semibold text-fg">
+              Full security report
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Scanned <ScanTime value={scan.scannedAt} /> · {tally.completed} of {tally.total} checks completed
+            </p>
+          </div>
+        ) : (
         <div className="grid lg:grid-cols-[17rem_minmax(0,1fr)]">
           <div
             className="flex flex-col gap-5 border-b border-line px-6 py-7 lg:border-b-0 lg:border-r"
@@ -184,7 +196,7 @@ export function ScanReport({ scan, onRescan, rescanning = false, shareUrl }) {
           <div className="flex min-w-0 flex-col gap-5 px-5 py-7 sm:px-8">
             <div className="min-w-0">
               <h2 id="verdict-heading" className="text-2xl font-bold tracking-tight text-fg sm:text-[2rem] sm:leading-tight">
-                {HEADLINES[scan.level] || level.label}
+                {headline}
               </h2>
               <p className="mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-fg/85">{scan.summary}</p>
             </div>
@@ -206,6 +218,7 @@ export function ScanReport({ scan, onRescan, rescanning = false, shareUrl }) {
             </p>
           </div>
         </div>
+        )}
 
         <div className="grid grid-cols-2 gap-px border-t border-line bg-line sm:grid-cols-4" aria-label="Check results summary">
           <Tally label="Passed" value={tally.passed} tone="success" />

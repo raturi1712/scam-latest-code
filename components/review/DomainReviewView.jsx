@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ChevronRight, Users } from "lucide-react";
-import { RiskBadge } from "@/components/scan/RiskBadge";
 import { checkLabel, getDomainInfo, splitChecks, tallyChecks } from "@/components/scan/report-utils";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -11,6 +10,7 @@ import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import { classifyEvidence, reviewQuestions } from "@/lib/seo/review-seo";
 import { formatUtcDateTime } from "@/lib/utils/format";
 import { DomainReviewReport } from "./DomainReviewReport";
+import { ReviewHero } from "./ReviewHero";
 
 /**
  * The public review of one domain, rendered on the server so search engines and visitors get the full
@@ -96,25 +96,19 @@ export function DomainReviewView({ review, community, displayName, related = [] 
         </ol>
       </nav>
 
-      <header className="space-y-4">
-        <p className="eyebrow">Website review</p>
-        <h1 className="break-words text-3xl font-bold tracking-tight text-fg sm:text-[2.5rem] sm:leading-tight">
-          {name} reviews: is {name} a scam or legit?
-        </h1>
-        <p className="max-w-3xl text-[1.0625rem] leading-relaxed text-fg/85">
+      <ReviewHero name={name} domainKey={key} scan={scan} status={status} />
+
+      <section aria-labelledby="about-heading" className="rounded-2xl border border-line bg-surface px-5 py-5 shadow-card sm:px-8">
+        <h2 id="about-heading" className="text-base font-semibold text-fg">
+          About this review
+        </h2>
+        <p className="mt-2 text-[0.9375rem] leading-relaxed text-fg/85">
           {SITE_NAME} gave <strong className="font-semibold">{name}</strong> a trust score of{" "}
           <strong className="font-semibold">{trust}/100</strong> ({scan.levelLabel}) after {tally.completed} automated security checks.{" "}
           {(VERDICTS[scan.level] || VERDICTS.medium)(name)} {registrationSentence(domainInfo)}
           {redirected ? ` Visitors to ${name} are sent on to ${scan.domain}, which is the site these checks describe.` : ""}
         </p>
-        <div className="flex flex-wrap items-center gap-2.5 text-sm text-muted">
-          <RiskBadge level={scan.level} score={scan.score} />
-          <Badge tone={status === "complete" ? "success" : "warning"}>{status === "complete" ? "Complete scan" : "Partial scan"}</Badge>
-          <span>
-            Last checked <time dateTime={scan.scannedAt}>{formatUtcDateTime(scan.scannedAt)}</time>
-          </span>
-        </div>
-      </header>
+      </section>
 
       <Card as="section" aria-labelledby="facts-heading">
         <CardHeader

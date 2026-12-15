@@ -326,6 +326,22 @@ test("rdap parsing and age grading", () => {
   assert.deepEqual(codes(held.findings), ["domain-young", "domain-hold"]);
 
   assert.equal(gradeRegistration({ registered: null, expires: null, statuses: [] }, now).ageDays, null);
+
+  // Under 2 years: a small "little track record" signal; hidden ownership only counts on such a young domain.
+  const recent = gradeRegistration({ registered: new Date(now - 400 * DAY), expires: null, statuses: [], privacyProtected: true }, now);
+  assert.deepEqual(codes(recent.findings), ["domain-recent", "owner-hidden"]);
+  const established = gradeRegistration({ registered: new Date(now - 3000 * DAY), expires: null, statuses: [], privacyProtected: true }, now);
+  assert.deepEqual(established.findings, [], "GDPR redaction on an old domain is not a warning sign");
+});
+
+test("context signals lower the trust score but alone never leave Low Risk", () => {
+  const young = gradeRegistration({ registered: new Date(Date.now() - 2 * DAY), expires: null, statuses: [], privacyProtected: true });
+  const result = scoreChecks([
+    { id: "domain-age", title: "x", core: true, status: "warn", findings: young.findings },
+    { id: "popularity", title: "y", core: false, status: "warn", findings: [{ code: "low-traffic", label: "z", points: 5 }] },
+  ]);
+  assert.equal(result.score, 19);
+  assert.equal(result.level, "safe");
 });
 
 test("calendarAge counts real calendar months and years", () => {
