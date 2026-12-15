@@ -1,0 +1,530 @@
+{
+  "version": 3,
+  "inputUrl": "https://www.aaysanalytics.com/",
+  "url": "https://www.aaysanalytics.com/",
+  "finalUrl": "https://www.aaysanalytics.com/",
+  "hostname": "www.aaysanalytics.com",
+  "domain": "aaysanalytics.com",
+  "score": 5,
+  "level": "safe",
+  "levelLabel": "Low Risk",
+  "summary": "No major risk signals were detected for aaysanalytics.com in the checks completed. This is not a guarantee: stay alert for unusual requests.",
+  "breakdown": [
+    {
+      "checkId": "popularity",
+      "title": "Website popularity",
+      "points": 5,
+      "capped": false,
+      "reasons": [
+        {
+          "code": "low-traffic",
+          "label": "The site is not in the ranking of the world's most visited websites",
+          "points": 5,
+          "supporting": true
+        }
+      ]
+    }
+  ],
+  "critical": false,
+  "criticalReason": null,
+  "override": null,
+  "corroborations": [],
+  "coverage": {
+    "total": 12,
+    "completed": 12,
+    "passed": 10,
+    "warnings": 1,
+    "unavailable": []
+  },
+  "confidence": {
+    "level": "full",
+    "missing": []
+  },
+  "technical": {
+    "score": 100,
+    "issues": [],
+    "notVerified": []
+  },
+  "checks": [
+    {
+      "id": "domain-age",
+      "title": "Domain registration and age",
+      "core": true,
+      "status": "pass",
+      "summary": "Registered 10 Oct 2017, 9 years and 1 month ago.",
+      "explanation": "Registration data comes from RDAP, the official registry lookup protocol that replaced WHOIS, queried directly at the registry that manages the domain's extension. Scam sites are usually short-lived, so a very recent registration deserves extra caution. It is only one signal: many legitimate businesses are new, and old domains can be sold or hacked.",
+      "evidence": [
+        {
+          "label": "Domain",
+          "value": "aaysanalytics.com"
+        },
+        {
+          "label": "Registered",
+          "value": "2017-10-10"
+        },
+        {
+          "label": "Age",
+          "value": "9 years and 1 month"
+        },
+        {
+          "label": "Expires",
+          "value": "2028-10-10"
+        },
+        {
+          "label": "Last updated",
+          "value": "2025-09-10"
+        },
+        {
+          "label": "Registrar",
+          "value": "Network Solutions, LLC"
+        },
+        {
+          "label": "Registry status",
+          "value": "client transfer prohibited"
+        },
+        {
+          "label": "Data source",
+          "value": "rdap.verisign.com"
+        }
+      ],
+      "findings": [],
+      "data": {
+        "registered": "2017-10-10T22:37:04.000Z",
+        "expires": "2028-10-10T22:37:04.000Z",
+        "updated": "2025-09-10T01:51:23.000Z",
+        "registrar": "Network Solutions, LLC",
+        "statuses": [
+          "client transfer prohibited"
+        ],
+        "privacyProtected": false,
+        "source": "rdap.verisign.com",
+        "attempts": 1,
+        "lookup": "ok",
+        "lookupFailed": false,
+        "ageDays": 3342,
+        "ageYears": 9,
+        "ageMonths": 1,
+        "ageText": "9 years and 1 month"
+      },
+      "tier": "main",
+      "what": "When this domain name was first registered, and by which registrar, according to the official registry.",
+      "matters": "Most scam sites are only a few weeks old before they are reported and removed. A recent registration is a reason for care, not proof of fraud: many honest businesses are new, and older domains can be sold or hacked.",
+      "action": null
+    },
+    {
+      "id": "ssl",
+      "title": "SSL certificate",
+      "core": true,
+      "status": "pass",
+      "summary": "Valid certificate from DigiCert Inc, expiring 2027-04-08 (124 days). Encryption alone does not make a site legitimate.",
+      "explanation": "A valid certificate means the connection is encrypted and the certificate matches the domain. It does NOT mean the site is trustworthy: certificates are free and issued automatically, and most phishing sites have one. A missing, expired or mismatched certificate, however, is a real warning sign.",
+      "evidence": [
+        {
+          "label": "Trusted",
+          "value": "Yes"
+        },
+        {
+          "label": "Issued to",
+          "value": "www.aaysanalytics.com"
+        },
+        {
+          "label": "Issued by",
+          "value": "DigiCert Inc"
+        },
+        {
+          "label": "Valid from",
+          "value": "2026-10-08"
+        },
+        {
+          "label": "Valid until",
+          "value": "2027-04-08"
+        },
+        {
+          "label": "Days remaining",
+          "value": "124"
+        },
+        {
+          "label": "Covers",
+          "value": "www.aaysanalytics.com"
+        },
+        {
+          "label": "Protocol",
+          "value": "TLSv1.3"
+        }
+      ],
+      "findings": [],
+      "tier": "main",
+      "what": "Whether the site has a valid security certificate (the padlock in your browser) for this exact address.",
+      "matters": "A valid certificate means your connection is encrypted. It does not show that the owner is trustworthy, because scam sites can get one for free. A missing or invalid certificate is a real warning sign.",
+      "action": null
+    },
+    {
+      "id": "safe-browsing",
+      "title": "Google Safe Browsing",
+      "core": false,
+      "status": "pass",
+      "summary": "Not on Google's blocklist at the moment.",
+      "explanation": "Google Safe Browsing is the blocklist that powers the red warning pages in Chrome, Firefox and Safari. A match is strong evidence. No match only means Google has not flagged the address yet; brand-new scam sites are often not listed.",
+      "evidence": [
+        {
+          "label": "Addresses checked",
+          "value": "https://www.aaysanalytics.com/"
+        }
+      ],
+      "findings": [],
+      "tier": "main",
+      "what": "Whether Google's Safe Browsing list has flagged this address for phishing or malware.",
+      "matters": "Browsers use this list to show red warning pages. A match is strong evidence. No match only means Google has not flagged it yet, and brand-new scam sites are often not listed.",
+      "action": null
+    },
+    {
+      "id": "threat-lists",
+      "title": "Phishing and malware lists",
+      "core": false,
+      "status": "pass",
+      "summary": "Not found on Phishing.Database and URLhaus.",
+      "explanation": "The address is compared with two open security lists: Phishing.Database (known phishing sites) and URLhaus by abuse.ch (addresses that spread malware). A match is strong evidence. No match only means the site has not been reported to these lists yet; new scam sites are often missing.",
+      "evidence": [
+        {
+          "label": "Phishing.Database",
+          "value": "Not listed"
+        },
+        {
+          "label": "URLhaus",
+          "value": "Not listed"
+        }
+      ],
+      "findings": [],
+      "tier": "main",
+      "what": "Whether open security lists (Phishing.Database and URLhaus by abuse.ch) have recorded this site for phishing or spreading malware.",
+      "matters": "These lists are kept by security researchers and volunteers. A match is strong evidence. No match only means nobody has reported the site to them yet.",
+      "action": null
+    },
+    {
+      "id": "dns",
+      "title": "DNS records",
+      "core": true,
+      "status": "pass",
+      "summary": "Resolves to 1 address; 2 name servers, 1 mail server.",
+      "explanation": "DNS records show where a domain points and how it is set up. Established organizations usually have name servers, mail (MX) records and email-authentication records (SPF, DMARC). A domain with only a bare address record is not necessarily bad, but throwaway scam domains often look like that.",
+      "evidence": [
+        {
+          "label": "A (IPv4)",
+          "value": "20.90.134.25"
+        },
+        {
+          "label": "AAAA (IPv6)",
+          "value": "None"
+        },
+        {
+          "label": "CNAME",
+          "value": "aaysmarketing-cgg0dmenb9bzakhc.uksouth-01.azurewebsites.net"
+        },
+        {
+          "label": "Name servers",
+          "value": "ns8.wixdns.net, ns9.wixdns.net"
+        },
+        {
+          "label": "Mail servers (MX)",
+          "value": "aaysanalytics-com.mail.protection.outlook.com"
+        },
+        {
+          "label": "SPF",
+          "value": "v=spf1 include:spf.protection.outlook.com -all"
+        },
+        {
+          "label": "DMARC",
+          "value": "v=DMARC1; p=reject; pct=100; fo=1;rua=mailto:dmarc@aaysanalytics.com; ruf=mailto:dmarc@aaysanalytics.com"
+        }
+      ],
+      "findings": [],
+      "tier": "main",
+      "what": "Whether the domain is fully set up to run a website and receive email.",
+      "matters": "Established organisations usually have a complete setup. A bare setup is common for throwaway sites, but it is not proof of anything by itself.",
+      "action": null
+    },
+    {
+      "id": "url-patterns",
+      "title": "Suspicious URL patterns",
+      "core": false,
+      "status": "pass",
+      "summary": "The address has a normal structure.",
+      "explanation": "Scam links often give themselves away through structure: raw IP addresses, look-alike characters, stacked words like 'secure-login-verify', or deeply nested subdomains that hide the real domain. These patterns are hints, not proof.",
+      "evidence": [
+        {
+          "label": "Scanned address",
+          "value": "https://www.aaysanalytics.com/"
+        },
+        {
+          "label": "Hostname",
+          "value": "www.aaysanalytics.com"
+        },
+        {
+          "label": "Scheme",
+          "value": "HTTPS"
+        }
+      ],
+      "findings": [],
+      "tier": "main",
+      "what": "Whether the web address uses tricks that scammers often rely on, such as look-alike characters, many hyphens or urgent wording.",
+      "matters": "Scam links are built to look familiar at a glance. Odd patterns in the address are an early warning.",
+      "action": null
+    },
+    {
+      "id": "impersonation",
+      "title": "Typosquatting and brand impersonation",
+      "core": false,
+      "status": "pass",
+      "summary": "The domain does not resemble any brand on the watch list.",
+      "explanation": "Scammers register domains that look like trusted brands: swapped or missing letters (paypa1.com), the brand name glued to extra words (amazon-refund-help.com), or the brand placed in a subdomain of an unrelated site. The domain is compared against a list of commonly impersonated brands and their official domains.",
+      "evidence": [
+        {
+          "label": "Registrable domain",
+          "value": "aaysanalytics.com"
+        },
+        {
+          "label": "Brands compared",
+          "value": "82 commonly impersonated brands"
+        }
+      ],
+      "findings": [],
+      "tier": "main",
+      "what": "Whether the domain imitates the name of a well-known company or service.",
+      "matters": "Phishing sites copy a trusted name with a small spelling change so you trust them at a glance. Only the official address belongs to the real company.",
+      "action": null
+    },
+    {
+      "id": "redirects",
+      "title": "Redirect chain",
+      "core": false,
+      "status": "pass",
+      "summary": "No redirects: the address answers directly.",
+      "explanation": "Redirects are normal (for example from http to https, or to a www address), but chains that hop across unrelated domains, drop from HTTPS to HTTP, or start from a link shortener are used to hide where a link really leads. Every hop was validated before it was followed.",
+      "evidence": [
+        {
+          "label": "Hop 1 · HTTP 200",
+          "value": "https://www.aaysanalytics.com/ (final)"
+        }
+      ],
+      "findings": [],
+      "tier": "main",
+      "what": "Where the link really ends up after any forwarding, and whether it started from a link shortener.",
+      "matters": "Scammers use redirects and short links to hide where a link leads. Normal sites usually forward at most once, for example from http to https.",
+      "action": null
+    },
+    {
+      "id": "content",
+      "title": "Page content signals",
+      "core": false,
+      "status": "pass",
+      "summary": "No login forms or deceptive page signals were detected.",
+      "explanation": "The first part of the page's HTML is read as plain text. Nothing on the page is executed or rendered, and no forms are submitted. The check looks for login forms, forms that send data to a different domain, and pages that present themselves as a well-known brand while living on an unrelated domain.",
+      "evidence": [
+        {
+          "label": "Page title",
+          "value": "Aays | Your Data and AI transformation partner"
+        },
+        {
+          "label": "Password field",
+          "value": "No"
+        },
+        {
+          "label": "Forms posting to other domains",
+          "value": "None"
+        },
+        {
+          "label": "HTML inspected",
+          "value": "75 KB"
+        }
+      ],
+      "findings": [],
+      "tier": "main",
+      "what": "What the page itself shows: login forms, where forms send what you type, and pages that pose as a known brand.",
+      "matters": "A login form that sends your password to a different domain, or a page that copies a brand it does not belong to, is a classic phishing sign.",
+      "action": null
+    },
+    {
+      "id": "shop",
+      "title": "Online shop checks",
+      "core": false,
+      "status": "info",
+      "summary": "This page does not look like an online shop, so shop checks did not apply.",
+      "explanation": "If the page is an online shop, it is checked for the warning signs of fake shops: discounts that are too good to be true, no company name or address, payment methods without buyer protection, reviews controlled by the shop itself, a missing refund policy and pressure tactics such as countdown timers. The shop's own refund, shipping, contact and terms pages are read too, for who runs the shop, where orders really ship from, how long delivery takes and how hard refunds are. The checkout is never opened.",
+      "evidence": [],
+      "findings": [],
+      "data": {
+        "isShop": false
+      },
+      "tier": "main",
+      "what": "If the site is an online shop: whether it shows who runs it, how you can pay, who controls its reviews, whether it has a refund policy, whether its discounts are realistic, and, from its policy pages, where orders really ship from and how long delivery takes.",
+      "matters": "Fake shops take your money and send nothing, or send a cheap copy. They usually hide who runs them, promise huge discounts, control their own reviews and make refunds hard.",
+      "action": null
+    },
+    {
+      "id": "virustotal",
+      "title": "VirusTotal",
+      "core": false,
+      "status": "unavailable",
+      "summary": "Not set up. This optional check was not run.",
+      "explanation": "VirusTotal combines the verdicts of dozens of security vendors. It is an optional extra check: when it is not set up or has no record of the address, the result is unknown, never safe.",
+      "evidence": [],
+      "findings": [],
+      "data": {
+        "optional": true,
+        "reason": "not-configured"
+      },
+      "tier": "optional",
+      "what": "What dozens of security vendors say about this address, through VirusTotal.",
+      "matters": "Several vendors flagging the same address is strong evidence. Having no flags only means nobody has reported it yet.",
+      "action": null
+    },
+    {
+      "id": "popularity",
+      "title": "Website popularity",
+      "core": false,
+      "status": "warn",
+      "summary": "Not in the ranking of the world's most visited websites.",
+      "explanation": "The domain is looked up in the Tranco ranking of the world's most visited websites. Long-established, widely used sites rank high. Scam shops usually have very few visitors before they are shut down, but so do many honest small websites, so a low rank is only a minor caution.",
+      "evidence": [
+        {
+          "label": "Tranco rank",
+          "value": "Not ranked"
+        },
+        {
+          "label": "Domain checked",
+          "value": "aaysanalytics.com"
+        }
+      ],
+      "findings": [
+        {
+          "code": "low-traffic",
+          "label": "The site is not in the ranking of the world's most visited websites",
+          "points": 5
+        }
+      ],
+      "data": {
+        "optional": true,
+        "rank": null
+      },
+      "tier": "optional",
+      "what": "How many people visit this site, according to the Tranco ranking of the world's most visited websites.",
+      "matters": "Scam shops rarely get many visitors before they disappear. Many honest small sites are not popular either, so a low rank is only a minor caution.",
+      "action": "Very few people visit this site. Look for independent reviews and a verifiable company address before buying anything."
+    },
+    {
+      "id": "community-reports",
+      "title": "Community reports",
+      "core": false,
+      "status": "pass",
+      "summary": "No ScamMentor user has reported aaysanalytics.com recently.",
+      "explanation": "ScamMentor users can report websites they believe are scams. Reports are checked before they count: each person and each network counts once, a single report is never enough, and moderators can confirm or reject reports.",
+      "evidence": [
+        {
+          "label": "Reports in the last 180 days",
+          "value": "0"
+        },
+        {
+          "label": "Genuine reports counted",
+          "value": "0"
+        },
+        {
+          "label": "Independent reporters",
+          "value": "0"
+        },
+        {
+          "label": "Confirmed by a moderator",
+          "value": "No"
+        }
+      ],
+      "findings": [],
+      "data": {
+        "optional": true,
+        "reports": 0,
+        "genuine": 0,
+        "reporters": 0,
+        "verified": false,
+        "protectedSite": false
+      },
+      "tier": "optional",
+      "what": "Whether other ScamMentor users have reported this site as a scam.",
+      "matters": "Reports from several different people are a useful warning. A single report is not verified and is not counted.",
+      "action": null
+    },
+    {
+      "id": "http",
+      "title": "HTTP response",
+      "core": true,
+      "status": "pass",
+      "summary": "The site is online and answered HTTP 200.",
+      "explanation": "The response status shows whether the site is actually online and what it answers with. Security headers such as HSTS and Content-Security-Policy are signs of a carefully maintained site; their absence is common and is shown for context only.",
+      "evidence": [
+        {
+          "label": "Status",
+          "value": "HTTP 200"
+        },
+        {
+          "label": "Responding address",
+          "value": "https://www.aaysanalytics.com/"
+        },
+        {
+          "label": "Content type",
+          "value": "text/html; charset=utf-8"
+        },
+        {
+          "label": "Security headers present",
+          "value": "Strict-Transport-Security, Content-Security-Policy, X-Frame-Options, X-Content-Type-Options"
+        },
+        {
+          "label": "Security headers missing",
+          "value": "None"
+        }
+      ],
+      "findings": [],
+      "tier": "technical",
+      "what": "Whether the site is online and how it answers.",
+      "matters": "Context only. It shows the site is reachable and what kind of server answered.",
+      "action": null
+    },
+    {
+      "id": "ip",
+      "title": "IP address information",
+      "core": false,
+      "status": "info",
+      "summary": "Hosted at 20.90.134.25 on the Microsoft Corporation network.",
+      "explanation": "The IP address shows which network actually hosts the site. Most sites, good and bad, sit on large hosting or CDN providers, so this is mainly context: it helps you see whether the hosting matches what you would expect from the organization the site claims to be.",
+      "evidence": [
+        {
+          "label": "Primary address",
+          "value": "20.90.134.25"
+        },
+        {
+          "label": "Reverse DNS",
+          "value": "None"
+        },
+        {
+          "label": "Network name",
+          "value": "MSFT"
+        },
+        {
+          "label": "Network owner",
+          "value": "Microsoft Corporation"
+        },
+        {
+          "label": "Network range",
+          "value": "20.33.0.0/16, 20.34.0.0/15, 20.36.0.0/14, 20.40.0.0/13, 20.48.0.0/12, 20.64.0.0/10, 20.128.0.0/16"
+        }
+      ],
+      "findings": [],
+      "tier": "technical",
+      "what": "Which network hosts the site.",
+      "matters": "Context only. Most sites, good and bad, sit on large hosting providers, so this alone says little.",
+      "action": null
+    }
+  ],
+  "recommendations": [
+    "Very few people visit this site. Look for independent reviews and a verifiable company address before buying anything.",
+    "No major risk signals were found, but no scanner can guarantee a site is safe. Stay alert for unusual requests, and only enter passwords on addresses you reached yourself."
+  ],
+  "scannedAt": "2026-12-05T14:06:45.898Z",
+  "durationMs": 1840
+}

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { CircleCheck, CircleX, ExternalLink, Flag, ShieldQuestion } from "lucide-react";
 import { RiskBadge, RiskGauge, LEVEL_COLORS } from "@/components/scan/RiskBadge";
 import { buildSignals, getDomainInfo, splitChecks, tallyChecks } from "@/components/scan/report-utils";
+import { siteVisitUrl } from "@/lib/domains/review";
+import { buildPositives, reviewSummaryLine } from "@/lib/seo/review-facts";
 import { buttonClasses } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { trustScore } from "@/lib/scoring/levels";
@@ -29,29 +31,15 @@ function scoreWord(trust) {
   return "very low";
 }
 
-function summaryLine(name, level, concerns) {
-  if (level === "high") return `In summary, ${name} shows strong signs of being unsafe or a scam. We advise you not to use it.`;
-  if (level === "medium") return `In summary, ${name} may be legitimate, but it shows warning signs. Check it carefully before you sign in or pay.`;
-  if (concerns > 0) return `In summary, ${name} is probably not a scam but legit. The minor points above are worth a look before you pay.`;
-  return `In summary, ${name} is probably not a scam but legit.`;
-}
-
-/** The domain's age as a good sign, only when the registration check passed with a known date. */
-function agePositive(domainInfo) {
-  if (!domainInfo || domainInfo.status !== "pass" || !domainInfo.ageText) return null;
-  return { id: "domain-age", text: `The domain has existed for ${domainInfo.ageText}` };
-}
-
 export function ReviewHero({ name, domainKey, scan, status }) {
   const trust = trustScore(scan.score);
   const color = LEVEL_COLORS[scan.level] || LEVEL_COLORS.safe;
   const { main, technical } = splitChecks(scan.checks);
   const tally = tallyChecks(main);
   const domainInfo = getDomainInfo(scan, main);
-  const signals = buildSignals(main, technical, domainInfo);
-  const age = agePositive(domainInfo);
-  const positives = age ? [age, ...signals.positives].slice(0, 6) : signals.positives;
-  const { concerns } = signals;
+  const { concerns } = buildSignals(main, technical, domainInfo);
+  // Good signs carry this site's own values (dates, issuer, rank), only from checks that passed.
+  const positives = buildPositives(scan, domainKey);
   const reportHref = `/report-website?url=${encodeURIComponent(`https://${domainKey}/`)}`;
 
   return (
@@ -76,7 +64,7 @@ export function ReviewHero({ name, domainKey, scan, status }) {
           <div className="no-print mt-6 flex flex-wrap items-center justify-center gap-3">
             {scan.level === "high" ? null : (
               <a
-                href={`https://${domainKey}/`}
+                href={siteVisitUrl(domainKey, scan)}
                 target="_blank"
                 rel="nofollow noopener noreferrer ugc"
                 className={buttonClasses({ variant: "secondary", size: "lg", className: "min-w-36 rounded-full" })}
@@ -150,7 +138,7 @@ export function ReviewHero({ name, domainKey, scan, status }) {
           </p>
         ) : null}
 
-        <p className="mt-6 text-lg font-medium text-fg">{summaryLine(name, scan.level, concerns.length)}</p>
+        <p className="mt-6 text-lg font-medium text-fg">{reviewSummaryLine(name, scan)}</p>
       </div>
     </section>
   );

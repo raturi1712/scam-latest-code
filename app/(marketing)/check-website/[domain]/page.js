@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { CheckDomainNow } from "@/components/review/CheckDomainNow";
 import { DomainReviewView } from "@/components/review/DomainReviewView";
 import { Skeleton } from "@/components/ui/Feedback";
-import { domainKeyFromParam, reviewPath } from "@/lib/domains/review";
+import { domainKeyFromParam, reviewPath, siteVisitUrl } from "@/lib/domains/review";
 import { getDomainReview } from "@/lib/server/domain-reviews";
-import { reviewSeoText } from "@/lib/seo/review-seo";
+import { pickRelatedReviews } from "@/lib/seo/related-reviews";
+import { reviewPageDates, reviewSeoText } from "@/lib/seo/review-seo";
 import { getRecentDomains } from "@/lib/server/sitemaps";
 import { jsonLd, organizationId, organizationNode, websiteId, websiteNode } from "@/lib/seo/structured-data";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -34,15 +35,16 @@ export async function generateMetadata({ params }) {
   const indexable = Boolean(review?.indexable);
 
   return {
-    title,
+    // Absolute: review titles carry the trust score instead of the site-wide "| ScamMentor" suffix.
+    title: { absolute: title },
     description,
-        publisher: SITE_NAME,
+    publisher: SITE_NAME,
     alternates: { canonical: path },
     robots: indexable
       ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } }
       : { index: false, follow: true },
-    openGraph: { type: "article", url: path, siteName: SITE_NAME, locale: "en_US", title: `${title} | ${SITE_NAME}`, description },
-    twitter: { card: "summary", title: `${title} | ${SITE_NAME}`, description },
+    openGraph: { type: "article", url: path, siteName: SITE_NAME, locale: "en_US", title, description },
+    twitter: { card: "summary", title, description },
   };
 }
 
@@ -77,7 +79,7 @@ async function DomainReviewContent({ params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData(key, name, review)) }} />
-      <DomainReviewView review={review} community={review.community} displayName={name} related={await relatedReviews(key)} />
+      <DomainReviewView review={review} community={review.community} displayName={name} related={await relatedReviews(key, review.scan.level)} />
     </>
   );
 }
@@ -86,7 +88,7 @@ async function DomainReviewContent({ params }) {
 function structuredData(key, name, review) {
   const url = absoluteUrl(reviewPath(key));
   const { title, description } = reviewSeoText(name, review.scan);
-  const firstSeen = Number.isFinite(review.firstSeenAt) ? new Date(review.firstSeenAt).toISOString() : undefined;
+  const dates = reviewPageDates(review.firstSeenAt, review.scan.scannedAt);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -96,13 +98,13 @@ function structuredData(key, name, review) {
         "@type": "WebPage",
         "@id": url,
         url,
-        name: `${title} | ${SITE_NAME}`,
+        name: title,
         description,
         inLanguage: "en",
         isPartOf: { "@id": websiteId(SITE_URL) },
-        about: { "@type": "WebSite", name, url: `https://${key}/` },
-        ...(firstSeen ? { datePublished: firstSeen } : {}),
-        dateModified: review.scan.scannedAt,
+        // The address the scan reached (www. included), the same one "Visit site" opens.
+        about: { "@type": "WebSite", name, url: siteVisitUrl(key, review.scan) },
+        ...dates,
         publisher: { "@id": organizationId(SITE_URL) },
         breadcrumb: { "@id": `${url}#breadcrumb` },
       },
@@ -119,10 +121,12 @@ function structuredData(key, name, review) {
   };
 }
 
-/** Other recently checked sites, so each review links on to more reviews and none is a dead end for crawlers. */
-async function relatedReviews(key) {
-  const recent = await getRecentDomains();
-  return recent.filter((domain) => domain.key !== key).slice(0, 12);
+/**
+ * Other recently checked sites, so each review links on to more reviews and none is a dead end for
+ * crawlers. Sites with the same top-level domain or risk level come first (see lib/seo/related-reviews.js).
+ */
+async function relatedReviews(key, level) {
+  return pickRelatedReviews(key, level, await getRecentDomains(), 8);
 }
 
 function ReviewSkeleton() {

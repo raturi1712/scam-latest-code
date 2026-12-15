@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { IconSquare } from "@/components/ui/IconSquare";
 import { useToast } from "@/components/ui/Toast";
 import { getLevel, trustScore } from "@/lib/scoring/levels";
+import { buildReviewRecommendations } from "@/lib/seo/review-facts";
 import { cn } from "@/lib/utils/cn";
 import { formatDateTime, formatUtcDateTime } from "@/lib/utils/format";
 import { AdvancedDetails } from "./AdvancedDetails";
@@ -104,8 +105,14 @@ function Tally({ label, value, tone }) {
  * plain sentences, who is behind the domain, what exactly was checked and what to do next.
  * Technical detail is collapsed at the end. Visitors see the trust score (100 = no warning signs).
  * `shareUrl` is what "Copy report link" copies.
+ *
+ * `compact` is the public review page (/check-website/{domain}), which already shows the verdict, the
+ * findings with their evidence and the domain's profile above this report. There the report leaves out
+ * the sections the page covers (why this result, the plain-language review, domain intelligence, the
+ * "could not verify" note and the closing disclaimer), and its advice is built from this domain's own
+ * facts (`reviewKey` is the review's domain key). Private reports (compact false) are unchanged.
  */
-export function ScanReport({ scan, onRescan, rescanning = false, shareUrl, compact = false }) {
+export function ScanReport({ scan, onRescan, rescanning = false, shareUrl, compact = false, reviewKey = null }) {
   const toast = useToast();
   const level = getLevel(scan.level);
   const color = LEVEL_COLORS[scan.level];
@@ -119,6 +126,7 @@ export function ScanReport({ scan, onRescan, rescanning = false, shareUrl, compa
   const { positives, concerns } = buildSignals(main, technical, domainInfo);
   // "No warning signs" would contradict a Low Risk result that still has minor notes.
   const headline = scan.level === "safe" && concerns.length > 0 ? "Likely safe, with minor notes" : HEADLINES[scan.level] || level.label;
+  const recommendations = compact ? buildReviewRecommendations(scan, reviewKey || scan.domain) : scan.recommendations;
 
   async function copyLink() {
     const link = shareUrl || window.location.href;
@@ -249,7 +257,7 @@ export function ScanReport({ scan, onRescan, rescanning = false, shareUrl, compa
         </div>
       </Card>
 
-      {tally.unavailable.length > 0 ? (
+      {tally.unavailable.length > 0 && !compact ? (
         <div className="flex items-start gap-3 rounded-xl border border-dashed border-line-strong bg-surface/60 px-4 py-3" role="note">
           <CircleHelp className="mt-0.5 size-5 shrink-0 text-muted" strokeWidth={2} aria-hidden="true" />
           <p className="text-sm text-muted">
@@ -260,20 +268,24 @@ export function ScanReport({ scan, onRescan, rescanning = false, shareUrl, compa
         </div>
       ) : null}
 
-      <SectionNav hidden={domainInfo ? [] : ["domain"]} />
+      <SectionNav hidden={compact ? ["why", "review", "domain"] : domainInfo ? [] : ["domain"]} />
 
       {/* B. Why this result */}
-      <div id="section-why" className="scroll-mt-32">
-        <WhyThisResult scan={scan} positives={positives} unavailableCount={tally.unavailable.length} />
-      </div>
+      {compact ? null : (
+        <div id="section-why" className="scroll-mt-32">
+          <WhyThisResult scan={scan} positives={positives} unavailableCount={tally.unavailable.length} />
+        </div>
+      )}
 
       {/* C. The review, in plain sentences */}
-      <div id="section-review" className="scroll-mt-32">
-        <ReviewDetails checks={scan.checks} />
-      </div>
+      {compact ? null : (
+        <div id="section-review" className="scroll-mt-32">
+          <ReviewDetails checks={scan.checks} />
+        </div>
+      )}
 
       {/* D. Domain intelligence */}
-      {domainInfo ? (
+      {domainInfo && !compact ? (
         <div id="section-domain" className="scroll-mt-32">
           <DomainIntelligence info={domainInfo} domain={scan.domain} />
         </div>
@@ -281,7 +293,7 @@ export function ScanReport({ scan, onRescan, rescanning = false, shareUrl, compa
 
       {/* E. Security checks */}
       <div id="section-checks" className="scroll-mt-32">
-        <SecurityChecks checks={main} />
+        <SecurityChecks checks={main} compact={compact} />
       </div>
 
       {/* F. What to do next */}
@@ -295,8 +307,8 @@ export function ScanReport({ scan, onRescan, rescanning = false, shareUrl, compa
             <p className="mt-0.5 text-sm text-muted">Steps based on this result, most important first.</p>
           </div>
         </div>
-        <ol className={cn("grid gap-3 p-4 sm:p-6", scan.recommendations.length > 1 && "md:grid-cols-2")}>
-          {scan.recommendations.map((text, index) => (
+        <ol className={cn("grid gap-3 p-4 sm:p-6", recommendations.length > 1 && "md:grid-cols-2")}>
+          {recommendations.map((text, index) => (
             <li key={index} className="flex items-start gap-3 rounded-xl border border-line bg-canvas/60 p-4">
               <span
                 className="inline-flex size-7 shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold"
@@ -315,17 +327,19 @@ export function ScanReport({ scan, onRescan, rescanning = false, shareUrl, compa
         <AdvancedDetails scan={scan} main={main} technical={technical} />
       </div>
 
-      <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">
-        <ExternalLink className="mt-0.5 size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-        <span>
-          This report is an automated, rule-based assessment made at the time shown above. Websites change, and no scanner can
-          guarantee that a site is safe. Seen something wrong?{" "}
-          <Link href={`/report-website?url=${encodeURIComponent(scan.url)}`} className="no-print font-medium text-primary-ink hover:underline">
-            Report this website
-          </Link>
-          .
-        </span>
-      </p>
+      {compact ? null : (
+        <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">
+          <ExternalLink className="mt-0.5 size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+          <span>
+            This report is an automated, rule-based assessment made at the time shown above. Websites change, and no scanner can
+            guarantee that a site is safe. Seen something wrong?{" "}
+            <Link href={`/report-website?url=${encodeURIComponent(scan.url)}`} className="no-print font-medium text-primary-ink hover:underline">
+              Report this website
+            </Link>
+            .
+          </span>
+        </p>
+      )}
     </div>
   );
 }

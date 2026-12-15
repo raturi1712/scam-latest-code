@@ -21,7 +21,7 @@ test("ageWords picks a readable unit", () => {
 
 test("the description is built from the scan's real result and stays snippet-sized", () => {
   const { title, description } = reviewSeoText("kuricares.com", clean);
-  assert.equal(title, "kuricares.com Reviews: Is It Legit or a Scam?");
+  assert.equal(title, "kuricares.com Review: Legit or Scam? Trust Score 95/100");
   assert.match(description, /trust score of 95\/100 \(Low Risk\)/);
   assert.match(description, /registered 2 years ago/);
   assert.match(description, /No major risk signals found/);

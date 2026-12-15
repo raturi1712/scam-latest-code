@@ -9,6 +9,7 @@ import {
   reviewPath,
   reviewStatus,
   SHORT_REVIEW_TTL_MS,
+  siteVisitUrl,
   STABLE_REVIEW_TTL_MS,
   stripUrlQueries,
   toPublicScan,
@@ -136,4 +137,37 @@ test("new community reports rescore a saved scan through the normal scoring engi
     throw new Error("down");
   });
   assert.equal(failing.score, saved.score, "a failed lookup keeps the saved result");
+});
+
+/* ---------- "Visit site" link ---------- */
+
+test("Visit site opens the address the scan reached: aaysanalytics.com lives on www", () => {
+  // The saved review of aaysanalytics.com was scanned at, and answered from, https://www.aaysanalytics.com/.
+  const scan = { url: "https://www.aaysanalytics.com/", finalUrl: "https://www.aaysanalytics.com/" };
+  assert.equal(siteVisitUrl("aaysanalytics.com", scan), "https://www.aaysanalytics.com/");
+  assert.notEqual(siteVisitUrl("aaysanalytics.com", scan), "https://aaysanalytics.com/https://www.aaysanalytics.com/");
+});
+
+test("Visit site never repeats or mixes schemes, and keeps only the home page", () => {
+  const visit = (finalUrl, key = "example.com") => siteVisitUrl(key, { finalUrl });
+  assert.equal(visit("https://https://www.example.com/"), "https://www.example.com/");
+  assert.equal(visit("https://http://example.com"), "http://example.com/");
+  assert.equal(visit("www.example.com"), "https://www.example.com/");
+  assert.equal(visit("  HTTPS://WWW.Example.COM/shop/item?x=1#top  "), "https://www.example.com/");
+  assert.equal(visit("http://example.com/"), "http://example.com/", "a site that only answers over HTTP is linked as such");
+  for (const url of [visit("https://https://www.example.com/"), visit("www.example.com")]) {
+    assert.equal(url.match(/https?:\/\//g).length, 1, url);
+  }
+});
+
+test("Visit site falls back to the reviewed domain, never to another site or a non-web scheme", () => {
+  // Redirected away to a different site: the link still names the reviewed domain.
+  assert.equal(siteVisitUrl("old-shop.com", { url: "https://old-shop.com/", finalUrl: "https://new-shop.net/" }), "https://old-shop.com/");
+  assert.equal(siteVisitUrl("evil.com", { finalUrl: "https://evil.com.attacker.net/" }), "https://evil.com/");
+  assert.equal(siteVisitUrl("example.com", { finalUrl: "javascript:alert(1)" }), "https://example.com/");
+  assert.equal(siteVisitUrl("example.com", { finalUrl: "ftp://example.com/" }), "https://example.com/");
+  assert.equal(siteVisitUrl("example.com", {}), "https://example.com/");
+  assert.equal(siteVisitUrl("example.com", null), "https://example.com/");
+  // An international domain is linked in its ASCII form, which every browser opens.
+  assert.equal(siteVisitUrl("xn--bcher-kva.example", { finalUrl: "https://www.bücher.example/" }), "https://www.xn--bcher-kva.example/");
 });

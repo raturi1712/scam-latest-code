@@ -18,6 +18,7 @@ const GROUPS = [
     title: "Company",
     links: [
       { href: "/about-us", label: "About us" },
+      { href: "/how-we-check-websites", label: "How we check websites" },
       { href: "/contact-us", label: "Contact us" },
     ],
   },

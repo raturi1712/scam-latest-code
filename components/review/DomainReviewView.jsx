@@ -1,77 +1,36 @@
 import Link from "next/link";
 import { ChevronRight, Users } from "lucide-react";
-import { checkLabel, getDomainInfo, splitChecks, tallyChecks } from "@/components/scan/report-utils";
-import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { reviewPath } from "@/lib/domains/review";
-import { isOptionalCheck } from "@/lib/scanner/check-info";
-import { trustScore } from "@/lib/scoring/levels";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
-import { classifyEvidence, reviewQuestions } from "@/lib/seo/review-seo";
+import { buildDomainProfile, buildKeyFindings, reviewLead } from "@/lib/seo/review-facts";
+import { reviewQuestions } from "@/lib/seo/review-seo";
 import { formatUtcDateTime } from "@/lib/utils/format";
+import { DomainProfile } from "./DomainProfile";
 import { DomainReviewReport } from "./DomainReviewReport";
+import { KeyFindings } from "./KeyFindings";
 import { ReviewHero } from "./ReviewHero";
 
 /**
  * The public review of one domain, rendered on the server so search engines and visitors get the full
- * content in the HTML: what the domain is, its trust score and verdict, the key facts behind it, the
- * community reports, when it was checked, and then the complete interactive report.
+ * content in the HTML: the verdict, a summary built from this domain's own facts, the findings behind
+ * the score with their evidence, the domain's profile (registration, certificate, hosting, DNS, email,
+ * page and shop), answers to common questions, community reports, and then the interactive report.
+ *
+ * Every sentence specific to the domain comes from lib/seo/review-facts.js and lib/seo/review-seo.js,
+ * which only state what the saved scan recorded. The general explanation of how checks work lives once,
+ * on /how-we-check-websites, instead of being repeated on every review.
  */
-
-const STATUS = {
-  pass: { tone: "success", text: "Passed" },
-  info: { tone: "neutral", text: "Info" },
-  warn: { tone: "warning", text: "Warning" },
-  fail: { tone: "danger", text: "Failed" },
-  unavailable: { tone: "neutral", text: "Not available" },
-  skipped: { tone: "neutral", text: "Not available" },
-};
-
-/** The facts a reader looks for first, in order. A check that was not part of this scan is left out. */
-const FACTS = [
-  ["domain-age", "Domain registration"],
-  ["ssl", "SSL certificate"],
-  ["safe-browsing", "Google Safe Browsing"],
-  ["threat-lists", "Phishing and malware lists"],
-  ["virustotal", "VirusTotal"],
-  ["dns", "DNS records"],
-  ["redirects", "Redirects"],
-  ["url-patterns", "Suspicious URL patterns"],
-  ["impersonation", "Brand impersonation"],
-  ["content", "Page content"],
-  ["shop", "Online shop signals"],
-  ["popularity", "Website popularity"],
-];
-
-const VERDICTS = {
-  safe: (name) => `${name} looks legitimate based on our checks: no major risk signals were found.`,
-  medium: (name) => `${name} shows some warning signs. Be careful before you sign in, share personal details or pay.`,
-  high: (name) => `${name} shows strong signs of being unsafe or a scam. We advise you not to use it.`,
-};
-
-function registrationSentence(info) {
-  if (!info?.registered) return null;
-  const parts = [`registered ${info.ageText ? `${info.ageText} ago` : "on " + info.registered.slice(0, 10)}`];
-  if (info.registrar) parts.push(`through ${info.registrar}`);
-  return `The domain was ${parts.join(" ")}.`;
-}
 
 /** `displayName` is the reviewed domain as people write it (Unicode for international names). */
 export function DomainReviewView({ review, community, displayName, related = [] }) {
   const { key, scan, status } = review;
   const name = displayName || key;
-  const trust = trustScore(scan.score);
-  const { main } = splitChecks(scan.checks);
-  const tally = tallyChecks(main);
-  const domainInfo = getDomainInfo(scan, main);
   const byId = new Map(scan.checks.map((check) => [check.id, check]));
-  // An optional add-on that did not run (for example no API key) says nothing about the site: leave it out.
-  const facts = FACTS.map(([id, label]) => [label, byId.get(id)]).filter(
-    ([, check]) => check && !(isOptionalCheck(check.id) && check.status === "unavailable"),
-  );
-  const evidence = classifyEvidence(scan);
   const reportCount = community?.recentReports ?? byId.get("community-reports")?.data?.reports ?? 0;
   const questions = reviewQuestions(name, scan, { reports: reportCount });
+  const findings = buildKeyFindings(scan);
+  const profile = buildDomainProfile(scan, key);
   const redirected = scan.finalUrl && scan.domain && scan.domain !== key && !key.endsWith(`.${scan.domain}`);
 
   return (
@@ -103,37 +62,18 @@ export function DomainReviewView({ review, community, displayName, related = [] 
           About this review
         </h2>
         <p className="mt-2 text-[0.9375rem] leading-relaxed text-fg/85">
-          {SITE_NAME} gave <strong className="font-semibold">{name}</strong> a trust score of{" "}
-          <strong className="font-semibold">{trust}/100</strong> ({scan.levelLabel}) after {tally.completed} automated security checks.{" "}
-          {(VERDICTS[scan.level] || VERDICTS.medium)(name)} {registrationSentence(domainInfo)}
+          {reviewLead(name, scan, key)}
           {redirected ? ` Visitors to ${name} are sent on to ${scan.domain}, which is the site these checks describe.` : ""}
         </p>
       </section>
 
-      <Card as="section" aria-labelledby="facts-heading">
-        <CardHeader
-          title={<span id="facts-heading">{name} at a glance</span>}
-          description={`${tally.completed} of ${tally.total} checks completed${tally.unavailable.length ? `; ${tally.unavailable.length} could not be verified this time` : ""}.`}
-        />
-        <dl className="divide-y divide-line">
-          {facts.map(([label, check]) => {
-            const shown = STATUS[check.status] || STATUS.info;
-            return (
-              <div key={check.id} className="grid gap-1.5 px-5 py-3.5 sm:grid-cols-[13rem_minmax(0,1fr)_auto] sm:items-start sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-fg">{label}</dt>
-                <dd className="text-sm leading-relaxed text-muted">{check.summary}</dd>
-                <dd className="sm:justify-self-end">
-                  <Badge tone={shown.tone}>{shown.text}</Badge>
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-      </Card>
+      <KeyFindings name={name} findings={findings} />
+
+      <DomainProfile name={name} sections={profile} scannedAt={scan.scannedAt} />
 
       <Card as="section" aria-labelledby="questions-heading">
         <CardHeader
-          title={<span id="questions-heading">Is {name} legit? What our checks found</span>}
+          title={<span id="questions-heading">Is {name} legit? Questions and answers</span>}
           description="Answers built only from this scan's results. Warning signs are not proof of fraud."
         />
         <div className="space-y-5 px-5 py-5 sm:px-6">
@@ -143,12 +83,6 @@ export function DomainReviewView({ review, community, displayName, related = [] 
               <p className="mt-1.5 text-sm leading-relaxed text-fg/85">{answer}</p>
             </div>
           ))}
-          <dl className="grid gap-3 sm:grid-cols-2">
-            <EvidenceGroup title="Flagged by security lists or reporters" checks={evidence.listed} empty="None of the lists we checked flag this site." />
-            <EvidenceGroup title="Technical warning signs" checks={evidence.warnings} empty="No technical warning signs found." />
-            <EvidenceGroup title="Could not be verified" checks={evidence.unverified} empty="Every core check completed." />
-            <EvidenceGroup title="No problems found" checks={evidence.passed} empty="No check passed outright." />
-          </dl>
         </div>
       </Card>
 
@@ -161,10 +95,13 @@ export function DomainReviewView({ review, community, displayName, related = [] 
           What this review can and cannot tell you
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-muted">
-          This review is generated automatically from public technical data (domain registration, SSL, DNS, hosting, security
-          blocklists and reports sent to {SITE_NAME}) as it was on <time dateTime={scan.scannedAt}>{formatUtcDateTime(scan.scannedAt)}</time>.
-          It is not a review of the company&apos;s products or service, cannot confirm who runs the site, and can change when the
-          site does. Use it as one input alongside your own research. See our <Link href="/disclaimer" className="text-primary-ink hover:underline">disclaimer</Link>.
+          An automated review of public technical data about {name} as it was on{" "}
+          <time dateTime={scan.scannedAt}>{formatUtcDateTime(scan.scannedAt)}</time>. It does not review the company&apos;s products
+          or confirm who runs the site. Read{" "}
+          <Link href="/how-we-check-websites" className="text-primary-ink hover:underline">
+            how {SITE_NAME} checks websites
+          </Link>{" "}
+          and our <Link href="/disclaimer" className="text-primary-ink hover:underline">disclaimer</Link>.
         </p>
       </section>
 
@@ -180,7 +117,7 @@ export function DomainReviewView({ review, community, displayName, related = [] 
                   href={reviewPath(domain.key)}
                   className="inline-block rounded-lg border border-line bg-surface px-3 py-1.5 font-url text-sm text-fg hover:text-primary-ink hover:underline"
                 >
-                  {domain.hostname || domain.key} review
+                  {domain.key} review
                 </Link>
               </li>
             ))}
@@ -207,7 +144,6 @@ function CommunityReports({ name, community, check, domainKey }) {
     <Card as="section" aria-labelledby="community-heading">
       <CardHeader
         title={<span id="community-heading">Community reports about {name}</span>}
-        description="Reports from people who used ScamMentor's Report a Site form in the last 6 months."
         action={
           <Link href={`/report-website?url=${encodeURIComponent(`https://${domainKey}/`)}`} className="no-print text-sm font-medium text-primary-ink hover:underline">
             Report this website
@@ -231,20 +167,13 @@ function CommunityReports({ name, community, check, domainKey }) {
           </div>
         ) : null}
         <p className="text-xs leading-relaxed text-subtle">
-          Reports only lower the trust score when several independent people send them or our team confirms them. A single
-          report never does, and reports about major official websites are reviewed by hand.
+          A single report never changes the score.{" "}
+          <Link href="/how-we-check-websites#community-reports" className="text-primary-ink hover:underline">
+            How reports are counted
+          </Link>
         </p>
       </div>
     </Card>
-  );
-}
-
-function EvidenceGroup({ title, checks, empty }) {
-  return (
-    <div className="rounded-lg border border-line px-4 py-3">
-      <dt className="text-sm font-semibold text-fg">{title}</dt>
-      <dd className="mt-1 text-sm text-muted">{checks.length ? checks.map(checkLabel).join(", ") : empty}</dd>
-    </div>
   );
 }
 

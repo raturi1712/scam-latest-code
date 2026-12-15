@@ -18,7 +18,11 @@ const LEGEND = [
  * technical evidence stays collapsed inside it. Problems are already listed under "Important findings",
  * so nothing opens by itself. Optional checks that were not used are not shown.
  */
-export function SecurityChecks({ checks }) {
+/**
+ * `compact` (the public review page, whose domain profile already states each result with its values)
+ * hides the legend and the one-line summary on cards that passed; the summary stays in the opened detail.
+ */
+export function SecurityChecks({ checks, compact = false }) {
   const [openId, setOpenId] = useState(null);
   const selected = checks.find((check) => check.id === openId) || null;
 
@@ -29,14 +33,16 @@ export function SecurityChecks({ checks }) {
         description="Select a check to see what it looked at and what the result means."
       />
       <div className="px-4 py-4 sm:px-6 sm:py-5">
-        <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted" aria-label="What the results mean">
-          {LEGEND.map(([status, text]) => (
-            <li key={status} className="flex items-center gap-1.5">
-              <StatusBadge status={status} />
-              <span>{text}</span>
-            </li>
-          ))}
-        </ul>
+        {compact ? null : (
+          <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted" aria-label="What the results mean">
+            {LEGEND.map(([status, text]) => (
+              <li key={status} className="flex items-center gap-1.5">
+                <StatusBadge status={status} />
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         <ul className="grid gap-3 md:grid-cols-2">
           {checks.map((check) => {
             const meta = STATUS_META[check.status] || STATUS_META.info;
@@ -60,7 +66,9 @@ export function SecurityChecks({ checks }) {
                       <span className="text-sm font-semibold text-fg">{checkLabel(check)}</span>
                       <StatusBadge status={check.status} />
                     </span>
-                    <span className="mt-1 line-clamp-2 block text-[0.8125rem] leading-snug text-muted">{check.summary}</span>
+                    {compact && check.status === "pass" ? null : (
+                      <span className="mt-1 line-clamp-2 block text-[0.8125rem] leading-snug text-muted">{check.summary}</span>
+                    )}
                   </span>
                 </button>
               </li>

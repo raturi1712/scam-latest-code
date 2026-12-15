@@ -46,6 +46,7 @@ test("the static sitemap keeps every fixed page", () => {
     `${SITE}/check-website`,
     `${SITE}/report-website`,
     `${SITE}/about-us`,
+    `${SITE}/how-we-check-websites`,
     `${SITE}/contact-us`,
     `${SITE}/privacy-policy`,
     `${SITE}/terms-and-conditions`,

@@ -30,5 +30,5 @@ export function DomainReviewReport({ scan: saved, domainKey, shareUrl }) {
     }
   }
 
-  return <ScanReport scan={scan} onRescan={rescan} rescanning={rescanning} shareUrl={shareUrl} compact />;
+  return <ScanReport scan={scan} onRescan={rescan} rescanning={rescanning} shareUrl={shareUrl} compact reviewKey={domainKey} />;
 }

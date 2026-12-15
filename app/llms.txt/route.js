@@ -26,6 +26,7 @@ export async function GET() {
     `- [Check a website](${absoluteUrl("/check")}): scan any link for scam and phishing signs`,
     `- [Website reviews](${absoluteUrl("/check-website")}): directory of recently checked websites`,
     `- [Report a website](${absoluteUrl("/report-website")}): report a scam website to warn others`,
+    `- [How we check websites](${absoluteUrl("/how-we-check-websites")}): the checks, how the trust score is calculated and how community reports are counted`,
     "",
     "## Website reviews",
     "",
