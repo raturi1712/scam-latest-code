@@ -3,9 +3,12 @@ import { test } from "node:test";
 import {
   domainKeyFromParam,
   domainKeyFromTarget,
+  indexabilityReasons,
   isFreshReview,
   isIndexableScan,
+  isReservedExampleDomain,
   isRootTarget,
+  RESERVED_EXAMPLE_DOMAINS,
   reviewPath,
   reviewStatus,
   SHORT_REVIEW_TTL_MS,
@@ -95,6 +98,43 @@ test("only pages with real results are indexable", () => {
   assert.equal(isIndexableScan(sampleScan({ domain: "bit.ly" })), false, "link shorteners describe someone else's site");
   assert.equal(reviewStatus(sampleScan()), "complete");
   assert.equal(reviewStatus({ coverage: { unavailable: ["ssl"] } }), "partial");
+});
+
+test("the reserved example domains and their subdomains are never indexable", () => {
+  assert.deepEqual(RESERVED_EXAMPLE_DOMAINS, ["example.com", "example.net", "example.org"]);
+  for (const domain of ["example.com", "example.net", "example.org"]) {
+    assert.equal(isIndexableScan(sampleScan({ domain })), false, domain);
+    assert.deepEqual(indexabilityReasons(sampleScan({ domain })), ["reserved-domain"], domain);
+  }
+  // A subdomain: the scan's hostname is the subdomain, its registrable domain the reserved one.
+  for (const [hostname, domain] of [["www.example.com", "example.com"], ["sub.example.org", "example.org"], ["a.b.example.net", "example.net"]]) {
+    assert.equal(isIndexableScan({ ...sampleScan({ domain }), hostname }), false, hostname);
+    assert.equal(isIndexableScan({ ...sampleScan({ domain: hostname }), domain: hostname }), false, `${hostname} as its own domain`);
+  }
+  assert.deepEqual(indexabilityReasons(sampleScan(), { key: "docs.example.com" }), ["reserved-domain"], "the review key is checked too");
+  assert.equal(isReservedExampleDomain("EXAMPLE.COM."), true, "case and a trailing dot do not matter");
+});
+
+test("domains that only look like the reserved example domains stay indexable", () => {
+  for (const domain of ["example.co.uk", "myexample.com", "example.com.au", "example.io", "examples.com", "example-shop.com", "notexample.org", "example.network"]) {
+    assert.equal(isReservedExampleDomain(domain), false, domain);
+    assert.equal(isIndexableScan(sampleScan({ domain })), true, domain);
+    assert.deepEqual(indexabilityReasons(sampleScan({ domain })), [], domain);
+  }
+  assert.equal(isReservedExampleDomain(undefined), false);
+  assert.equal(isReservedExampleDomain(""), false);
+});
+
+test("indexabilityReasons names every reason today's rule excludes a page for", () => {
+  assert.deepEqual(indexabilityReasons(sampleScan()), []);
+  assert.deepEqual(indexabilityReasons(null), ["no-scan"]);
+  assert.deepEqual(indexabilityReasons({ domain: "weasts.com" }), ["no-scan"]);
+  assert.deepEqual(indexabilityReasons(sampleScan({ domain: "bit.ly" })), ["shortener"]);
+  assert.deepEqual(indexabilityReasons(sampleScan({ dns: "unavailable" })), ["dns-not-run"]);
+  assert.deepEqual(indexabilityReasons(sampleScan({ dns: "unavailable", core: "unavailable" })), ["dns-not-run", "core-missing"]);
+  assert.deepEqual(indexabilityReasons(sampleScan({ http: "skipped" })), ["http-not-run"]);
+  assert.deepEqual(indexabilityReasons(sampleScan({ core: "unavailable" })), [], "one missing core check is allowed");
+  assert.deepEqual(indexabilityReasons(sampleScan({ domain: "example.com", http: "unavailable" })), ["http-not-run", "reserved-domain"]);
 });
 
 /* ---------- Public projection ---------- */

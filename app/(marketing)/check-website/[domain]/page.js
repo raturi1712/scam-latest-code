@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/Feedback";
 import { domainKeyFromParam, reviewPath, siteVisitUrl } from "@/lib/domains/review";
 import { getDomainReview } from "@/lib/server/domain-reviews";
 import { pickRelatedReviews } from "@/lib/seo/related-reviews";
-import { reviewPageDates, reviewSeoText } from "@/lib/seo/review-seo";
+import { reviewPageDates, reviewRobots, reviewSeoText } from "@/lib/seo/review-seo";
 import { getRecentDomains } from "@/lib/server/sitemaps";
 import { jsonLd, organizationId, organizationNode, websiteId, websiteNode } from "@/lib/seo/structured-data";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -40,9 +40,7 @@ export async function generateMetadata({ params }) {
     description,
     publisher: SITE_NAME,
     alternates: { canonical: path },
-    robots: indexable
-      ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } }
-      : { index: false, follow: true },
+    robots: reviewRobots(indexable),
     openGraph: { type: "article", url: path, siteName: SITE_NAME, locale: "en_US", title, description },
     twitter: { card: "summary", title, description },
   };

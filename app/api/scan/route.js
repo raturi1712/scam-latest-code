@@ -7,7 +7,8 @@ import { getRequestUser } from "@/lib/server/auth";
 import { buildReviewInBackground, once, saveDomainReview } from "@/lib/server/domain-reviews";
 import { errorResponse, isSameOrigin, json, readJsonBody, tooManyRequests } from "@/lib/server/http";
 import { clientIp, LIMITS, rateLimitAll } from "@/lib/server/rate-limit";
-import { getDomainRecord, listReportsForDomain, saveScan, touchDomainRecord } from "@/lib/server/repositories";
+import { consumePublishQuota, getDomainRecord, listReportsForDomain, saveScan, touchDomainRecord } from "@/lib/server/repositories";
+import { decidePublish, PUBLISH_LIMITS, verifyVisitorOrigin } from "@/lib/server/visitor-check";
 
 // Runs on the default Node.js runtime: the scanner needs Node APIs (dns, tls, net).
 export const maxDuration = 45;
@@ -17,8 +18,10 @@ export const maxDuration = 45;
  *
  * Body: { url, fresh?, stream? }. A search for a bare domain that was checked recently returns the saved
  * review instead of scanning again (`cached: true`); `fresh: true` (the Rescan button) skips that
- * unless the saved review is only minutes old. Every bare-domain scan becomes the domain's public
- * review at `reviewPath`. A deep link is always scanned as given and is never published.
+ * unless the saved review is only minutes old. A bare-domain scan becomes the domain's public review at
+ * `reviewPath` when the visitor passes lib/server/visitor-check.js (same-origin request; a new review also
+ * needs a daily slot); otherwise it is scanned and saved to history only. A deep link is always scanned
+ * as given and is never published.
  */
 export async function POST(request) {
   if (!isSameOrigin(request)) {
@@ -44,6 +47,8 @@ export async function POST(request) {
     return errorResponse(400, "invalid_url", "Enter a website address to scan.");
   }
   const fresh = body.data.fresh === true;
+  // Whether this request may publish a public review (it may always scan).
+  const verification = verifyVisitorOrigin(request.headers);
 
   let target;
   try {
@@ -79,7 +84,7 @@ export async function POST(request) {
 
   // 2. Scan and publish. With `stream: true` each check is sent as soon as it finishes (NDJSON);
   //    otherwise the response is the single JSON document it has always been.
-  const run = (onCheck) => scanAndPublish({ url: body.data.url, key, root, record, persist, reportLookup, user, ip, onCheck });
+  const run = (onCheck) => scanAndPublish({ url: body.data.url, key, root, record, persist, reportLookup, user, ip, verification, onCheck });
   if (body.data.stream !== true) {
     const outcome = await run();
     return outcome.error ? errorResponse(outcome.error.status, outcome.error.code, outcome.error.message) : json(outcome.payload);
@@ -103,7 +108,7 @@ export async function POST(request) {
  * Run the scan, publish a bare-domain result as the domain's review and save history.
  * Returns { payload } or { error: { status, code, message } }; never throws.
  */
-async function scanAndPublish({ url, key, root, record, persist, reportLookup, user, ip, onCheck }) {
+async function scanAndPublish({ url, key, root, record, persist, reportLookup, user, ip, verification, onCheck }) {
   // Concurrent searches for the same bare domain share one scan (a visitor who joins a running scan
   // gets the result without the progress events).
   let scan;
@@ -115,18 +120,25 @@ async function scanAndPublish({ url, key, root, record, persist, reportLookup, u
     return { error: { status: 500, code: "scan_failed", message: "The scan could not be completed. Please try again." } };
   }
 
-  // A bare-domain scan becomes the domain's review. A deep link is never published;
-  // if its domain has no review yet, the bare domain is scanned in the background.
+  // A verified bare-domain scan becomes the domain's review (a new one within the daily limits). A deep
+  // link is never published; if its domain has no review yet and the visitor is verified, the bare
+  // domain is scanned in the background. An unverified scan is returned and saved to history only.
+  const consumeQuota = () => consumePublishQuota(ip, PUBLISH_LIMITS);
   let path = record ? reviewPath(key) : null;
   if (persist && root) {
-    try {
-      await saveDomainReview(key, scan);
-      path = reviewPath(key);
-    } catch (error) {
-      console.error("[scan] could not save the domain review:", error?.message);
+    const decision = await decidePublish({ verification, isNewReview: !record, consumeQuota });
+    if (decision.publish) {
+      try {
+        await saveDomainReview(key, scan);
+        path = reviewPath(key);
+      } catch (error) {
+        console.error("[scan] could not save the domain review:", error?.message);
+      }
+    } else if (decision.reason === "verification-unavailable") {
+      console.error("[scan] publish limits could not be checked; the review was not published");
     }
-  } else if (persist && key && !record) {
-    after(() => buildReviewInBackground(key));
+  } else if (persist && key && !record && verification.verified) {
+    after(() => buildReviewInBackground(key, { consumeQuota }));
   }
 
   const id = await saveHistory(user, scan, ip);

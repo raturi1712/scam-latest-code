@@ -5,19 +5,28 @@ import { CHECK_INFO, MAIN_CHECK_IDS } from "@/lib/scanner/check-info";
 import { MAX_REPORTERS_PER_NETWORK, PROTECTED_RANK, REPORT_WINDOW_DAYS, BURST_LIMIT, BURST_WINDOW_HOURS } from "@/lib/scanner/checks/community-reports";
 import { CRITICAL_FLOOR, PER_CHECK_CAP, REPUTATION_CAP, SUPPORTING_CAP } from "@/lib/scoring/risk-score";
 import { RISK_LEVELS } from "@/lib/scoring/levels";
-import { SHORT_REVIEW_TTL_MS, STABLE_REVIEW_TTL_MS } from "@/lib/domains/review";
+import {
+  ESTABLISHED_MAX_RANK,
+  ESTABLISHED_MIN_AGE_DAYS,
+  MIN_READABLE_TEXT,
+  RESERVED_EXAMPLE_DOMAINS,
+  SHORT_REVIEW_TTL_MS,
+  STABLE_REVIEW_TTL_MS,
+} from "@/lib/domains/review";
+import { PUBLISH_LIMITS } from "@/lib/server/visitor-check";
 import { SITE_NAME } from "@/lib/site";
 
 /**
  * /how-we-check-websites: how a ScamMentor review is made, written once so the individual reviews
  * (/check-website/{domain}) can link here instead of repeating it. Every number on this page is read
- * from the code that applies it (scanner, scoring, community reports, review freshness), so the page
+ * from the code that applies it (scanner, scoring, community reports, review freshness, search
+ * eligibility, publishing limits), so the page
  * cannot drift from what the scanner actually does.
  */
 
 export const metadata = {
   title: "How we check websites",
-  description: `How ${SITE_NAME} checks a website: the ${MAIN_CHECK_IDS.length} security checks, how the trust score is calculated, how community reports are counted, and what an automated review cannot tell you.`,
+  description: `How ${SITE_NAME} checks a website: the ${MAIN_CHECK_IDS.length} security checks, how the trust score is calculated, how community reports are counted, which reviews appear in search, how reviews are published, and what an automated review cannot tell you.`,
   alternates: { canonical: "/how-we-check-websites" },
 };
 
@@ -30,6 +39,8 @@ const SECTIONS = [
   { id: "unknown", label: "Checks that cannot run" },
   { id: "community-reports", label: "Community reports" },
   { id: "reviews", label: "Public reviews" },
+  { id: "search", label: "Reviews in search results" },
+  { id: "publishing", label: "How reviews are published" },
   { id: "limits", label: "Limits" },
 ];
 
@@ -171,6 +182,111 @@ export default function HowWeCheckPage() {
             Every sentence on a review is generated from that scan&apos;s recorded results: registry dates, certificates, DNS and email
             records, hosting, page content and blocklist answers. Nothing is written by hand and nothing is filled in when data is
             missing.
+          </p>
+        </div>
+      </Card>
+
+      <Card as="section" id="search" aria-labelledby="search-heading" className="scroll-mt-24">
+        <CardHeader
+          title={<span id="search-heading">Reviews in search results</span>}
+          description="Every review can be opened. Only reviews with enough real information are offered to search engines."
+        />
+        <div className="space-y-3 px-5 py-5 text-sm leading-relaxed text-fg/85 sm:px-6">
+          <p>
+            <strong className="font-semibold text-fg">Not being in search results does not mean a website is a scam.</strong> These rules
+            only decide whether a review page has enough to say to be worth showing in search engines. They never change the trust
+            score or the risk level, and a review that is left out of search can still be opened and shared like any other.
+          </p>
+          <p>A review is kept out of search results (marked &ldquo;noindex&rdquo;) when:</p>
+          <ul className="list-disc space-y-1.5 pl-5">
+            <li>
+              <span className="font-medium text-fg">The site could not be checked.</span> The domain does not resolve, the site never
+              answered, or more than one of the core checks (registration, SSL certificate, DNS, HTTP response) could not run. Link
+              shorteners are left out too, because their page would describe someone else&apos;s site.
+            </li>
+            <li>
+              <span className="font-medium text-fg">It is a reserved example domain.</span>{" "}
+              {RESERVED_EXAMPLE_DOMAINS.join(", ")} and their subdomains are set aside for documentation and examples, so they host no
+              real website.
+            </li>
+            <li>
+              <span className="font-medium text-fg">The domain is parked or offered for sale.</span> This needs at least two independent
+              signs, and at least one must come from the page itself: the page is served by a domain-parking service, it says the domain
+              is for sale or parked, or the site answered from a domain marketplace. A domain that uses a parking service&apos;s name
+              servers, or a page that is almost empty, supports that conclusion but never decides it alone. The default name servers of
+              registrars and hosting companies are not counted as parking.
+            </li>
+            <li>
+              <span className="font-medium text-fg">The page has almost no readable text.</span> The home page could be read but has
+              fewer than {MIN_READABLE_TEXT} characters of visible text, so there is nothing about the site to describe.
+            </li>
+            <li>
+              <span className="font-medium text-fg">The page is a default page.</span> A web server&apos;s or hosting panel&apos;s
+              placeholder (such as &ldquo;Welcome to nginx&rdquo; or &ldquo;It works!&rdquo;), a bare file listing, or a page titled
+              &ldquo;Coming soon&rdquo; or &ldquo;Under construction&rdquo;: the server is set up, but no website is published yet.
+            </li>
+            <li>
+              <span className="font-medium text-fg">The home page does not exist or the server failed.</span> The home page answered
+              &ldquo;not found&rdquo; (HTTP 404 or 410), or the server answered with an error (HTTP 5xx) and the site is not an
+              established one.
+            </li>
+            <li>
+              <span className="font-medium text-fg">The page could not be read and the site is not established.</span> Bot
+              protection, a block page or a page built entirely with JavaScript means the content is unknown, not empty, and it is not
+              held against the site. Such a review is still shown in search when the site is established.
+            </li>
+            <li>
+              <span className="font-medium text-fg">The address is not a web page.</span> It answered with a file or data, such as a
+              PDF or JSON, instead of a page.
+            </li>
+          </ul>
+          <p>
+            A site counts as <span className="font-medium text-fg">established</span> when every core check ran and it is either among
+            the {ESTABLISHED_MAX_RANK.toLocaleString("en-US")} most visited websites in the Tranco ranking or was registered at least{" "}
+            {ESTABLISHED_MIN_AGE_DAYS} days ago. A short server outage or a site that blocks automated visitors therefore does not remove
+            an established site&apos;s review from search.
+          </p>
+          <p>
+            These rules are applied each time a review is saved, so a review can move into or out of search results after a rescan. A
+            domain that has never been checked has no review yet: its page only offers to check it and is not shown in search.
+          </p>
+        </div>
+      </Card>
+
+      <Card as="section" id="publishing" aria-labelledby="publishing-heading" className="scroll-mt-24">
+        <CardHeader
+          title={<span id="publishing-heading">How reviews are published</span>}
+          description="Anyone can scan a website. Public reviews are protected against automated mass creation."
+        />
+        <div className="space-y-3 px-5 py-5 text-sm leading-relaxed text-fg/85 sm:px-6">
+          <p>
+            Every scan returns its full result. Whether that scan also becomes, or refreshes, the domain&apos;s public review depends on
+            two safeguards.
+          </p>
+          <ul className="list-disc space-y-1.5 pl-5">
+            <li>
+              <span className="font-medium text-fg">The request must come from this website.</span> When you scan from {SITE_NAME}, your
+              browser tells our server which website sent the request. Scans sent without that information, for example by scripts or
+              other tools, still get their result but publish nothing; requests sent from another website are refused. This only shows
+              where a request says it was sent from. It does not identify you, and it cannot prove that a request came from a real
+              person, which is why the daily limits below also apply.
+            </li>
+            <li>
+              <span className="font-medium text-fg">New reviews are limited per day.</span> At most {PUBLISH_LIMITS.perVisitorDaily} new
+              public reviews can be created from one network each day, and at most {PUBLISH_LIMITS.globalDaily} across the whole site.
+              A network means IPv4 addresses that share their first three numbers (a /24 range) or IPv6 addresses that share their first
+              48 bits (a /48 range), so switching between addresses on the same connection does not reset the limit. The network is
+              recorded only as a salted, one-way hash for this count. People who share a network, such as an office, share its limit.
+            </li>
+            <li>
+              <span className="font-medium text-fg">Refreshing a review uses no new-review slot.</span> Rescanning a domain that already
+              has a review updates it, subject to the first safeguard, without using one of the day&apos;s new-review slots.
+            </li>
+          </ul>
+          <p>
+            Scanning a deeper link on a site that has no review yet can start a review of that site&apos;s home page in the background;
+            it follows the same rules and counts as a new review. If the daily limits cannot be checked for a moment, the scan still
+            works, but no new review is created until they can.
           </p>
         </div>
       </Card>

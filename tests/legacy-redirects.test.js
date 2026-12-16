@@ -108,3 +108,28 @@ test("all redirects are permanent and point inside the site", () => {
     assert.match(rule.source, /^\/[a-z0-9_./-]+\/:rest\*$/);
   }
 });
+
+test("the legacy redirects are unchanged: 134 permanent rules, served as-is by next.config.mjs", async () => {
+  const rules = legacyRedirects();
+  assert.equal(rules.length, 134);
+  assert.equal(Object.keys(LEGACY_REVIEW_POSTS).length, 94);
+  assert.equal(Object.keys(LEGACY_COMMUNITY_THREADS).length, 1);
+  assert.equal(new Set([...Object.values(LEGACY_REVIEW_POSTS), ...Object.values(LEGACY_COMMUNITY_THREADS)]).size, 84);
+
+  // next.config.mjs passes every legacy rule through untouched, so each one is a permanent (308) redirect.
+  const { default: nextConfig } = await import("../next.config.mjs");
+  const served = await nextConfig.redirects();
+  for (const rule of rules) {
+    const match = served.find((entry) => entry.source === rule.source);
+    assert.deepEqual(match, rule, rule.source);
+    assert.equal(match.permanent, true, rule.source);
+    assert.equal(match.statusCode, undefined, `${rule.source} must not override the 308 status`);
+  }
+});
+
+test("old review posts for domains that were never checked still go to their review page, not elsewhere", () => {
+  assert.equal(resolve("/is-raeroice-com-a-good-website-raeroice-com-review-2025/"), "/check-website/raeroice.com");
+  assert.equal(resolve("/coachics-is-not-a-trusted-website-coachics-com-real-review/"), "/check-website/coachics.com");
+  assert.equal(resolve("/community/"), "/check-website");
+  assert.equal(resolve("/community/online-shopping-scams/is-lumenpick-com-a-good-website/"), "/check-website/lumenpick.com");
+});

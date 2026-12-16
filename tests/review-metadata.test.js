@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { siteVisitUrl } from "../lib/domains/review.js";
+import { domainKeyFromParam, siteVisitUrl } from "../lib/domains/review.js";
 import { blocklistSources, buildDomainProfile, countryName, listWords, reviewTrust } from "../lib/seo/review-facts.js";
-import { MAX_TITLE, reviewPageDates, reviewQuestions, reviewSeoText, reviewTitle } from "../lib/seo/review-seo.js";
+import { MAX_TITLE, reviewPageDates, reviewQuestions, reviewRobots, reviewSeoText, reviewTitle } from "../lib/seo/review-seo.js";
 
 /**
  * Regression tests for the Phase 4 audit of review-page metadata, Q&A and structured data. Each test
@@ -200,4 +200,25 @@ test("11. the reviewed website's URL in JSON-LD is the address the scan reached"
   assert.match(page, /about: \{ "@type": "WebSite", name, url: siteVisitUrl\(key, review\.scan\) \}/);
   assert.match(page, /title: \{ absolute: title \}/);
   assert.doesNotMatch(page, /\$\{title\} \| \$\{SITE_NAME\}/);
+});
+
+test("a review page that is not indexable, including a never-checked domain, is noindex but followed", () => {
+  assert.deepEqual(reviewRobots(false), { index: false, follow: true });
+  assert.deepEqual(reviewRobots(undefined), { index: false, follow: true });
+  assert.deepEqual(reviewRobots(true), {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
+  });
+
+  // A never-checked domain has no review (null): its page renders the "check it now" offer with status
+  // 200 (proxy.js lets every valid domain through) and is not indexable.
+  const page = readFileSync(new URL("../app/(marketing)/check-website/[domain]/page.js", import.meta.url), "utf8");
+  assert.match(page, /const indexable = Boolean\(review\?\.indexable\);/);
+  assert.match(page, /robots: reviewRobots\(indexable\),/);
+  assert.match(page, /if \(!review\) \{[\s\S]*?<CheckDomainNow /);
+  assert.equal(domainKeyFromParam("raeroice.com"), "raeroice.com");
+  assert.equal(domainKeyFromParam("coachics.com"), "coachics.com");
+  const proxy = readFileSync(new URL("../proxy.js", import.meta.url), "utf8");
+  assert.match(proxy, /return NextResponse\.next\(\);\r?\n\}/, "a valid domain is passed through to the page, not answered with 404");
 });
